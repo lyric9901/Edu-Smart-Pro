@@ -11,6 +11,22 @@ const firebaseConfig = {
   appId: "1:329592120597:web:a54c5c0ea72a8ef5d9751c"
 };
 
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open('edusmart-fcm-v1').then((cache) => {
+      return cache.addAll([
+        '/icons/icon-192x192.png',
+        '/icons/icon-72x72.png'
+      ]).catch(() => {});
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 try {
   if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
@@ -22,10 +38,31 @@ try {
     const body = payload.notification?.body || payload.data?.body || 'New alert from EduSmart Pro';
     const targetUrl = payload.data?.url || payload.fcmOptions?.link || '/dashboard/attendance';
 
+    const origin = self.location.origin;
+    const toAbsoluteUrl = (path, fallback) => {
+      const candidate = path || fallback;
+      if (!candidate) return '';
+      if (candidate.startsWith('http://') || candidate.startsWith('https://')) return candidate;
+      try {
+        return new URL(candidate, origin).href;
+      } catch {
+        return `${origin}${candidate.startsWith('/') ? '' : '/'}${candidate}`;
+      }
+    };
+
+    const iconUrl = toAbsoluteUrl(
+      payload.notification?.icon || payload.data?.icon || payload.data?.imageUrl,
+      '/icons/icon-192x192.png'
+    );
+    const badgeUrl = toAbsoluteUrl(
+      payload.notification?.badge || payload.data?.badge,
+      '/icons/icon-72x72.png'
+    );
+
     const notificationOptions = {
       body: body,
-      icon: payload.notification?.icon || payload.data?.icon || '/icons/icon-192x192.png',
-      badge: payload.notification?.badge || payload.data?.badge || '/icons/icon-72x72.png',
+      icon: iconUrl,
+      badge: badgeUrl,
       data: {
         url: targetUrl
       },

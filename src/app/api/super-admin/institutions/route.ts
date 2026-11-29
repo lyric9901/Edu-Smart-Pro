@@ -8,7 +8,7 @@ async function isAuthorized(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get("super_admin_session")?.value;
   if (!token) return false;
-  return verifySuperAdminToken(token);
+  return Boolean(verifySuperAdminToken(token));
 }
 
 export async function GET() {

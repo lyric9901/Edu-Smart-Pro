@@ -313,6 +313,7 @@ const GradientWaves = ({
       } catch {}
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Initial WebGL canvas lifecycle setup
   }, []);
 
   useEffect(() => {

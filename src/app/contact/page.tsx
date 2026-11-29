@@ -122,8 +122,8 @@ export default function ContactPage() {
           <div>
             <h2 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Physical Operating Address</h2>
             <address className="not-italic text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed mt-1">
-              <strong>EduSmart Pro Technologies</strong> (Operated by SHAHNAWAZ ALI)<br />
-              Gorakhpur, Uttar Pradesh - 273001, India
+              <strong>shahx.me</strong> (Operated by SHAHNAWAZ ALI)<br />
+              Lucknow, Uttar Pradesh - 226012, India
             </address>
           </div>
         </div>

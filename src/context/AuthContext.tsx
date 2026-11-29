@@ -1,6 +1,5 @@
 "use client";
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { getAdmin } from "@/lib/supabaseDb";
 import { useRouter } from "next/navigation";
 import { initPushNotifications } from "@/lib/notifications";
 
@@ -17,7 +16,7 @@ interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   loginAdmin: (username: string, password: string, institutionCodeFromLogin?: string) => Promise<{ success: boolean; message?: string }>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 // Initialize Context with undefined to enforce Provider usage
@@ -28,20 +27,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
 
-  // 1. Check LocalStorage on load
+  // 1. Verify session with server-signed cookie on mount
   useEffect(() => {
-    const savedUser = localStorage.getItem("eduSmartUser");
-    if (savedUser) {
+    let isMounted = true;
+
+    const verifyServerSession = async () => {
       try {
-        const parsed = JSON.parse(savedUser);
-        setUser(parsed);
-        if (parsed?.username) {
-          initPushNotifications(parsed.username).catch(() => {});
+        const res = await fetch("/api/auth/verify-session");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated && data.user && isMounted) {
+            setUser(data.user);
+            localStorage.setItem("eduSmartUser", JSON.stringify(data.user));
+            if (data.user.username) {
+              initPushNotifications(data.user.username, data.user.institutionCode).catch(() => {});
+            }
+            return;
+          }
         }
       } catch (e) {
-        console.error("Error reading saved user session:", e);
+        console.warn("Session verification warning:", e);
       }
-    }
+
+      // If server session check fails or returns 401, purge client storage to prevent spoofing
+      if (isMounted) {
+        localStorage.removeItem("eduSmartUser");
+        setUser(null);
+      }
+    };
 
     const savedStudent = localStorage.getItem("eduSmartStudent");
     if (savedStudent) {
@@ -49,14 +62,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const student = JSON.parse(savedStudent);
         const studentId = student.id || student.phone || student.name;
         if (studentId) {
-          initPushNotifications(studentId).catch(() => {});
+          initPushNotifications(studentId, student.institutionCode).catch(() => {});
         }
       } catch (e) {
         // ignore
       }
     }
 
-    setLoading(false);
+    verifyServerSession().finally(() => {
+      if (isMounted) setLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // 2. ADMIN LOGIN (Secure Server-Side API)
@@ -97,9 +116,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-
-  // 3. LOGOUT
-  const logout = () => {
+  // 3. LOGOUT (Invalidates server session cookie and local state)
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // ignore
+    }
     setUser(null);
     localStorage.removeItem("eduSmartUser");
     router.push("/login");

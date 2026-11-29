@@ -328,7 +328,7 @@ export default function AdminDashboard() {
   };
 
   const getStats = (student) => {
-    const totalDays = Object.keys(student.attendance || {}).length;
+    const totalDays = Object.values(student.attendance || {}).filter(v => v === "present" || v === "absent").length;
     const present = Object.values(student.attendance || {}).filter(v => v === "present").length;
     const attPercent = totalDays ? Math.round((present / totalDays) * 100) : 0;
     const currentYear = new Date().getFullYear();

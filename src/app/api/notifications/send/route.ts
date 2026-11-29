@@ -1,10 +1,11 @@
 // src/app/api/notifications/send/route.ts
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { checkBotId } from "botid/server";
 import { getAdminMessaging, hasAdminCredentials } from "@/lib/firebaseAdmin";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { addDirectNotification } from "@/lib/supabaseDb";
-import { checkRateLimit } from "@/lib/security";
+import { checkRateLimit, verifyAdminSessionToken, verifySuperAdminToken } from "@/lib/security";
 
 export async function POST(request: Request) {
   const verification = await checkBotId();
@@ -60,6 +61,36 @@ export async function POST(request: Request) {
     const cleanTitle = title.trim().slice(0, 150);
     const cleanBody = content.trim().slice(0, 1000);
     const cleanType = String(type).slice(0, 30).replace(/[^a-zA-Z0-9_-]/g, "");
+
+    // Verify session authentication (Admin session or Super Admin)
+    const cookieStore = await cookies();
+    const adminCookie = cookieStore.get("admin_session")?.value;
+    const authHeader = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    const token = adminCookie || authHeader;
+
+    if (!token) {
+      return NextResponse.json(
+        { error: "Authentication required. Admin session missing." },
+        { status: 401 }
+      );
+    }
+
+    const adminSession = verifyAdminSessionToken(token);
+    const superAdminSession = !adminSession ? verifySuperAdminToken(token) : null;
+
+    if (!adminSession && !superAdminSession) {
+      return NextResponse.json(
+        { error: "Invalid or expired session token." },
+        { status: 401 }
+      );
+    }
+
+    if (adminSession && adminSession.institutionCode.toUpperCase() !== cleanInst) {
+      return NextResponse.json(
+        { error: "Unauthorized. You cannot send notifications for other institutions." },
+        { status: 403 }
+      );
+    }
 
     // Sanitize URL: must start with single '/', no protocol/domain allowed
     const cleanUrl =
@@ -163,20 +194,27 @@ export async function POST(request: Request) {
       });
     }
 
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://edusmartpro.in").replace(/\/$/, "");
+    const iconUrl = `${appUrl}/icons/icon-192x192.png`;
+    const badgeUrl = `${appUrl}/icons/icon-72x72.png`;
+
     const payload = {
       tokens: validTokens,
       notification: {
         title: cleanTitle,
         body: cleanBody,
+        imageUrl: iconUrl,
       },
       data: {
         url: cleanUrl,
         type: cleanType,
+        icon: iconUrl,
+        badge: badgeUrl,
       },
       webpush: {
         notification: {
-          icon: "/icons/icon-192x192.png",
-          badge: "/icons/icon-72x72.png",
+          icon: iconUrl,
+          badge: badgeUrl,
         },
         fcmOptions: {
           link: cleanUrl,

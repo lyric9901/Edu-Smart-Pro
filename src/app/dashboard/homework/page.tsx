@@ -1,6 +1,6 @@
 // src/app/dashboard/homework/page.js
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { subscribeToBatches, createAssignment as dbCreateAssignment, deleteAssignment as dbDeleteAssignment } from "@/lib/supabaseDb";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,6 +8,8 @@ import {
   BookOpen, Plus, Trash2, CheckCircle, X, LayoutGrid, 
   Calendar, Clock, ChevronRight, AlertCircle, ChevronDown, Search
 } from "lucide-react";
+
+const emptySubscribe = () => () => {};
 
 const Toast = ({ message, type, onClose }) => (
   <motion.div 
@@ -35,7 +37,7 @@ export default function HomeworkDashboard() {
   const [batches, setBatches] = useState([]);
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [toast, setToast] = useState(null);
   
   const [newAssignment, setNewAssignment] = useState({ title: "", description: "" });
@@ -43,10 +45,6 @@ export default function HomeworkDashboard() {
   // Mobile specific states
   const [isMobileSelectOpen, setIsMobileSelectOpen] = useState(false);
   const [batchSearchQuery, setBatchSearchQuery] = useState("");
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const showToast = (msg, type = "success") => {
     setToast({ msg, type });

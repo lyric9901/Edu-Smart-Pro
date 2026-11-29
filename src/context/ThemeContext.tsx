@@ -1,7 +1,9 @@
 "use client";
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark" | "system";
+
+const emptySubscribe = () => () => {};
 
 interface ThemeContextType {
   theme: Theme;
@@ -35,14 +37,16 @@ function applyTheme(preference: Theme): "light" | "dark" {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system");
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
     const rawTheme = localStorage.getItem(STORAGE_KEY);
     const savedTheme: Theme = rawTheme === "light" || rawTheme === "dark" || rawTheme === "system" ? rawTheme : "system";
-    setThemeState(savedTheme);
-    setResolvedTheme(applyTheme(savedTheme));
-    setMounted(true);
+    const resolved = applyTheme(savedTheme);
+    queueMicrotask(() => {
+      setThemeState(savedTheme);
+      setResolvedTheme(resolved);
+    });
   }, []);
 
   useEffect(() => {

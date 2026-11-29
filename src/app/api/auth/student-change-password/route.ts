@@ -63,12 +63,12 @@ export async function POST(request: Request) {
       isValid = await verifyPassword(curPass, student.password);
     } else {
       // First-time setup fallback to registered phone
-      isValid = (student.phone === curPass);
+      isValid = Boolean(student.phone && student.phone === curPass);
     }
 
     if (!isValid) {
       return NextResponse.json(
-        { success: false, message: "Current password or phone number is incorrect." },
+        { success: false, message: student.password ? "Current password is incorrect." : "Registered phone number is incorrect." },
         { status: 401 }
       );
     }

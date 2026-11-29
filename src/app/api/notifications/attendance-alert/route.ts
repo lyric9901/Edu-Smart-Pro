@@ -1,9 +1,10 @@
 // src/app/api/notifications/attendance-alert/route.ts
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { getAdminMessaging, hasAdminCredentials } from "@/lib/firebaseAdmin";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { addDirectNotification } from "@/lib/supabaseDb";
-import { checkRateLimit } from "@/lib/security";
+import { checkRateLimit, verifyAdminSessionToken, verifySuperAdminToken } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
@@ -30,6 +31,36 @@ export async function POST(request: Request) {
     const sid = String(studentId).trim();
     const cleanName = String(studentName).trim().slice(0, 100);
     const cleanDate = String(date).trim().slice(0, 20);
+
+    // Verify session authentication (Admin session or Super Admin)
+    const cookieStore = await cookies();
+    const adminCookie = cookieStore.get("admin_session")?.value;
+    const authHeader = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    const token = adminCookie || authHeader;
+
+    if (!token) {
+      return NextResponse.json(
+        { error: "Authentication required. Admin session missing." },
+        { status: 401 }
+      );
+    }
+
+    const adminSession = verifyAdminSessionToken(token);
+    const superAdminSession = !adminSession ? verifySuperAdminToken(token) : null;
+
+    if (!adminSession && !superAdminSession) {
+      return NextResponse.json(
+        { error: "Invalid or expired session token." },
+        { status: 401 }
+      );
+    }
+
+    if (adminSession && adminSession.institutionCode.toUpperCase() !== cleanInst) {
+      return NextResponse.json(
+        { error: "Unauthorized. You cannot send attendance alerts for other institutions." },
+        { status: 403 }
+      );
+    }
 
     const supabaseAdmin = getSupabaseAdmin();
 
@@ -111,22 +142,29 @@ export async function POST(request: Request) {
     }
 
     // 4. Dispatch Web Push Notification via FCM
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://edusmartpro.in").replace(/\/$/, "");
+    const iconUrl = `${appUrl}/icons/icon-192x192.png`;
+    const badgeUrl = `${appUrl}/icons/icon-72x72.png`;
+
     const payload = {
       tokens,
       notification: {
         title: "Attendance Alert",
         body: `${cleanName} was marked absent on ${cleanDate}.`,
+        imageUrl: iconUrl,
       },
       data: {
         url: "/student?tab=notices",
         type: "attendance-alert",
         studentId: sid,
         date: cleanDate,
+        icon: iconUrl,
+        badge: badgeUrl,
       },
       webpush: {
         notification: {
-          icon: "/icons/icon-192x192.png",
-          badge: "/icons/icon-72x72.png",
+          icon: iconUrl,
+          badge: badgeUrl,
         },
         fcmOptions: {
           link: "/student?tab=notices",

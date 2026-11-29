@@ -9,7 +9,7 @@
 - Official Support Phone & WhatsApp: +91 7388739691
 - Official Support Email: shanibrooo@gmail.com / shahnawaz.23120@gmail.com
 - GitHub: https://github.com/lyric9901
-- Instagram: https://instagram.com/Not_4_shah
+- Instagram: https://instagram.com/build_with_shani
 
 ## Core Product Capabilities
 - Real-Time Attendance Synchronization: Instant WebSocket sync between admin attendance marking and student dashboard with zero page reloads.

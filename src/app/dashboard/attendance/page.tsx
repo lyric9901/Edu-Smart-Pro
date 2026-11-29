@@ -1,9 +1,9 @@
 // src/app/dashboard/attendance/page.js
 "use client";
 
-import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { subscribeToBatches, recordAttendance, recordBulkAttendance } from "@/lib/supabaseDb";
+import { subscribeToBatches, recordAttendance, recordBulkAttendance, removeDirectAttendanceAlert } from "@/lib/supabaseDb";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 
@@ -96,24 +96,57 @@ export default function AttendancePage() {
         };
     }, [selectedBatch, selectedDate]);
 
+    // Map key: `${batchId}__${studentId}__${date}` -> { status, timestamp }
+    const pendingOverridesRef = useRef<Map<string, { status: "present" | "absent" | "not-marked"; timestamp: number }>>(new Map());
+    // 30-sec debounce timers for absent alerts: `${studentId}_${date}` -> NodeJS.Timeout
+    const pendingAbsentAlerts = useRef<Map<string, NodeJS.Timeout>>(new Map());
+
+    // Cleanup all pending timers on unmount
+    useEffect(() => {
+        const timersMap = pendingAbsentAlerts.current;
+        return () => {
+            timersMap.forEach((timer) => clearTimeout(timer));
+            timersMap.clear();
+        };
+    }, []);
+
     useEffect(() => {
         if (!user?.institutionCode) return;
 
         const unsubscribe = subscribeToBatches(user.institutionCode, (list) => {
-            setBatches(list);
+            const now = Date.now();
+            const patchedList = list.map((b: any) => {
+                const patchedStudents = (b.students || []).map((s: any) => {
+                    const overrideKey = `${b.id}__${s.id}__${selectedDate}`;
+                    const override = pendingOverridesRef.current.get(overrideKey);
+                    if (override && (now - override.timestamp < 3500)) {
+                        const nextAtt = { ...(s.attendance || {}) };
+                        if (override.status === "not-marked") {
+                            delete nextAtt[selectedDate];
+                        } else {
+                            nextAtt[selectedDate] = override.status;
+                        }
+                        return { ...s, attendance: nextAtt };
+                    }
+                    return s;
+                });
+                return { ...b, students: patchedStudents };
+            });
+
+            setBatches(patchedList);
 
             setSelectedBatch((prev: any) => {
                 if (prev) {
-                    return list.find((b: any) => b.id === prev.id) || (list.length > 0 ? list[0] : null);
+                    return patchedList.find((b: any) => b.id === prev.id) || (patchedList.length > 0 ? patchedList[0] : null);
                 }
-                return list.length > 0 ? list[0] : null;
+                return patchedList.length > 0 ? patchedList[0] : null;
             });
 
             setLoading(false);
         });
 
         return () => unsubscribe();
-    }, [user?.institutionCode]);
+    }, [user?.institutionCode, selectedDate]);
 
     const filteredStudents = useMemo(() => {
         if (!selectedBatch?.students) return [];
@@ -135,31 +168,64 @@ export default function AttendancePage() {
         });
     }, [selectedBatch, searchQuery, filterStatus, selectedDate]);
 
-    const toggleAttendance = async (studentIndex: number) => {
+    const toggleAttendance = async (studentId: string | number) => {
         if (!selectedBatch || !user?.institutionCode) return;
 
-        const student = selectedBatch.students[studentIndex];
+        const student = selectedBatch.students.find((s: any) => String(s.id) === String(studentId));
+        if (!student) return;
 
         const currentStatus =
             student.attendance?.[selectedDate] || "not-marked";
 
-        let newStatus: "present" | "absent" | "late" = "present";
+        // 3-state click cycle:
+        // 1st click: Not Marked -> Present
+        // 2nd click: Present -> Absent
+        // 3rd click: Absent -> Not Marked (removes record from state & Supabase)
+        let newStatus: "present" | "absent" | "not-marked" = "present";
 
-        if (currentStatus === "present") newStatus = "absent";
-        if (currentStatus === "absent") newStatus = "present"; // toggles between present and absent
-
-        const updatedBatch = { ...selectedBatch };
-
-        if (!updatedBatch.students[studentIndex].attendance) {
-            updatedBatch.students[studentIndex].attendance = {};
+        if (currentStatus === "present") {
+            newStatus = "absent";
+        } else if (currentStatus === "absent") {
+            newStatus = "not-marked";
+        } else {
+            newStatus = "present";
         }
 
-        updatedBatch.students[studentIndex].attendance[
-            selectedDate
-        ] = newStatus;
+        // Store local optimistic override to prevent stale realtime event flips
+        const overrideKey = `${selectedBatch.id}__${student.id}__${selectedDate}`;
+        pendingOverridesRef.current.set(overrideKey, {
+            status: newStatus,
+            timestamp: Date.now(),
+        });
 
+        // Immutable update of students array and selectedBatch for instant zero-refresh re-render
+        const updatedStudents = selectedBatch.students.map((s: any) => {
+            if (String(s.id) !== String(student.id)) return s;
+            const nextAttendance = { ...(s.attendance || {}) };
+            if (newStatus === "not-marked") {
+                delete nextAttendance[selectedDate];
+            } else {
+                nextAttendance[selectedDate] = newStatus;
+            }
+            return {
+                ...s,
+                attendance: nextAttendance,
+            };
+        });
+
+        const updatedBatch = {
+            ...selectedBatch,
+            students: updatedStudents,
+        };
+
+        // Instant local state update across selectedBatch and batches list
         setSelectedBatch(updatedBatch);
+        setBatches((prevBatches) =>
+            prevBatches.map((b) => (b.id === updatedBatch.id ? updatedBatch : b))
+        );
 
+        // Supabase DB synchronization:
+        // If "not-marked", deletes the row so nothing is stored in Supabase
         try {
             await recordAttendance(
                 user.institutionCode,
@@ -172,39 +238,94 @@ export default function AttendancePage() {
             console.error("Failed to record attendance:", e);
         }
 
+        const sid = String(student.id);
+        const alertKey = `${sid}_${selectedDate}`;
+
         if (newStatus === "absent") {
-            const studentId = student.id || student.phone || student.rollNumber || student.name;
-            if (studentId) {
-                fetch("/api/notifications/attendance-alert", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        studentId: String(studentId),
-                        studentName: student.name || "Student",
-                        date: selectedDate,
-                        institutionCode: user?.institutionCode,
-                        batchId: selectedBatch?.id,
-                    }),
-                }).catch((err) => console.error("Failed to dispatch absent alert:", err));
+            // Buffer absent alert for 30 seconds before sending to student dashboard
+            if (pendingAbsentAlerts.current.has(alertKey)) {
+                clearTimeout(pendingAbsentAlerts.current.get(alertKey)!);
             }
+            const timer = setTimeout(async () => {
+                pendingAbsentAlerts.current.delete(alertKey);
+                try {
+                    await fetch("/api/notifications/attendance-alert", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            studentId: sid,
+                            studentName: student.name || "Student",
+                            date: selectedDate,
+                            institutionCode: user?.institutionCode,
+                            batchId: selectedBatch?.id,
+                        }),
+                    });
+                } catch (err) {
+                    console.error("Failed to dispatch absent alert:", err);
+                }
+            }, 30000); // 30 sec buffer
+            pendingAbsentAlerts.current.set(alertKey, timer);
+        } else {
+            // If admin changed to "present" or "not-marked", cancel pending message and store nothing
+            if (pendingAbsentAlerts.current.has(alertKey)) {
+                clearTimeout(pendingAbsentAlerts.current.get(alertKey)!);
+                pendingAbsentAlerts.current.delete(alertKey);
+            }
+            // Also purge any alert from Supabase inbox if it was previously sent
+            removeDirectAttendanceAlert(sid, selectedDate, user.institutionCode).catch(() => {});
         }
     };
 
-    const markAll = async (status: "present" | "absent") => {
+    const markAll = async (status: "present" | "absent" | "not-marked") => {
         if (!selectedBatch || !user?.institutionCode) return;
 
-        const updatedBatch = { ...selectedBatch };
-
-        const records = updatedBatch.students.map((student: any) => {
-            if (!student.attendance) student.attendance = {};
-            student.attendance[selectedDate] = status;
-            return {
-                studentId: student.id,
+        const now = Date.now();
+        selectedBatch.students.forEach((s: any) => {
+            const overrideKey = `${selectedBatch.id}__${s.id}__${selectedDate}`;
+            pendingOverridesRef.current.set(overrideKey, {
                 status,
+                timestamp: now,
+            });
+
+            const sid = String(s.id);
+            const alertKey = `${sid}_${selectedDate}`;
+
+            if (status !== "absent") {
+                if (pendingAbsentAlerts.current.has(alertKey)) {
+                    clearTimeout(pendingAbsentAlerts.current.get(alertKey)!);
+                    pendingAbsentAlerts.current.delete(alertKey);
+                }
+                removeDirectAttendanceAlert(sid, selectedDate, user.institutionCode).catch(() => {});
+            }
+        });
+
+        const updatedStudents = selectedBatch.students.map((student: any) => {
+            const nextAttendance = { ...(student.attendance || {}) };
+            if (status === "not-marked") {
+                delete nextAttendance[selectedDate];
+            } else {
+                nextAttendance[selectedDate] = status;
+            }
+            return {
+                ...student,
+                attendance: nextAttendance,
             };
         });
 
+        const updatedBatch = {
+            ...selectedBatch,
+            students: updatedStudents,
+        };
+
         setSelectedBatch(updatedBatch);
+        setBatches((prevBatches) =>
+            prevBatches.map((b) => (b.id === updatedBatch.id ? updatedBatch : b))
+        );
+
+        const records = updatedBatch.students.map((student: any) => ({
+            studentId: student.id,
+            status,
+        }));
 
         try {
             await recordBulkAttendance(
@@ -219,20 +340,31 @@ export default function AttendancePage() {
 
         if (status === "absent") {
             updatedBatch.students.forEach((student: any) => {
-                const studentId = student.id || student.phone || student.rollNumber || student.name;
-                if (studentId) {
-                    fetch("/api/notifications/attendance-alert", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            studentId: String(studentId),
-                            studentName: student.name || "Student",
-                            date: selectedDate,
-                            institutionCode: user?.institutionCode,
-                            batchId: selectedBatch?.id,
-                        }),
-                    }).catch((err) => console.error("Failed to dispatch absent alert:", err));
+                const sid = String(student.id);
+                if (!sid) return;
+                const alertKey = `${sid}_${selectedDate}`;
+                if (pendingAbsentAlerts.current.has(alertKey)) {
+                    clearTimeout(pendingAbsentAlerts.current.get(alertKey)!);
                 }
+                const timer = setTimeout(async () => {
+                    pendingAbsentAlerts.current.delete(alertKey);
+                    try {
+                        await fetch("/api/notifications/attendance-alert", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                studentId: sid,
+                                studentName: student.name || "Student",
+                                date: selectedDate,
+                                institutionCode: user?.institutionCode,
+                                batchId: selectedBatch?.id,
+                            }),
+                        });
+                    } catch (err) {
+                        console.error("Failed to dispatch bulk absent alert:", err);
+                    }
+                }, 30000);
+                pendingAbsentAlerts.current.set(alertKey, timer);
             });
         }
     };
@@ -276,8 +408,8 @@ export default function AttendancePage() {
                 return {
                     color:
                         "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700",
-                    icon: <Minus size={18} />,
-                    label: "Mark",
+                    icon: <Minus size={18} strokeWidth={2.5} />,
+                    label: "Not Marked",
                 };
         }
     };
@@ -414,14 +546,24 @@ export default function AttendancePage() {
                                 </div>
 
                                 {/* ACTION BUTTONS */}
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2.5 flex-wrap">
                                     <motion.button
                                         whileTap={{ scale: 0.96 }}
                                         onClick={() => markAll("present")}
-                                        className="px-5 h-12 sm:h-13 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 text-sm transition"
+                                        className="px-4 sm:px-5 h-11 sm:h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 text-xs sm:text-sm transition"
                                     >
-                                        <CheckCircle2 size={18} />
+                                        <CheckCircle2 size={17} />
                                         Mark All Present
+                                    </motion.button>
+
+                                    <motion.button
+                                        whileTap={{ scale: 0.96 }}
+                                        onClick={() => markAll("not-marked")}
+                                        className="px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-850 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm transition shadow-xs"
+                                        title="Clear all attendance for this date (stores nothing in DB)"
+                                    >
+                                        <Minus size={16} />
+                                        Reset to Not Marked
                                     </motion.button>
                                 </div>
                             </div>
@@ -486,11 +628,11 @@ export default function AttendancePage() {
 
                                     return (
                                         <motion.div
-                                            key={student.id || student.originalIndex}
+                                            key={`${student.id}_${selectedDate}_${status}`}
                                             variants={itemVariants}
                                             whileTap={{ scale: 0.985 }}
                                             onClick={() =>
-                                                toggleAttendance(student.originalIndex)
+                                                toggleAttendance(student.id)
                                             }
                                             className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/90 rounded-2xl p-4 flex items-center justify-between cursor-pointer shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all"
                                         >

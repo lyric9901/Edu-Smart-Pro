@@ -2,19 +2,27 @@
 /node_modules
 /.pnp
 .pnp.js
+.pnp.cjs
+bun.lockb
 
-# Environment Files (Never upload secrets/keys)
+# Environment Files & Secrets (Never commit credentials or tokens)
 .env*
 !.env.example
+*.local
+secrets.json
+serviceAccountKey.json
 
-# Service Account Credentials & Private Keys
+# Service Account Credentials, Certificates & Private Keys
 *.pem
 *.key
 *.cert
 *.crt
+*.pfx
+*.p12
 *service-account*.json
 *firebase-adminsdk*.json
 *credentials*.json
+id_rsa*
 
 # Logs & Audit Reports
 logs/
@@ -26,36 +34,58 @@ pnpm-debug.log*
 bun-debug.log*
 firebase-debug.log*
 firestore-debug.log*
+lerna-debug.log*
 
-# Next.js & Production Build Outputs
+# Next.js, Production Build Outputs & Caches
 /.next/
 /out/
 /build/
 /dist/
 /.turbo/
 /.swc/
-
-# Supabase Local Runtime & Sensitive Seed Data (Contains live user PII)
-.supabase/
-supabase/.temp/
-supabase/seed_firestore_data.sql
-supabase/complete_setup_and_migrate.sql
-*.dump
-*.sql.bak
-*.sql.gz
-
-# Testing & Coverage
-/coverage/
-/.nyc_output/
-
-# Deployment & Vercel
-.vercel/
+/.cache/
+/.parcel-cache/
+.eslintcache
+.stylelintcache
 
 # TypeScript Build Info
 *.tsbuildinfo
 next-env.d.ts
 
-# IDEs & System Files
+# Supabase Local Runtime & Sensitive Seed/Dump Data (PII protection)
+.supabase/
+supabase/.temp/
+supabase/.branches/
+supabase/seed_firestore_data.sql
+supabase/complete_setup_and_migrate.sql
+*.dump
+*.sql.bak
+*.sql.gz
+*.backup
+
+# Archives, Compressed Backups & Temp Files
+*.tar
+*.tar.gz
+*.zip
+*.7z
+*.rar
+*.bak
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Testing, E2E & Coverage Reports
+/coverage/
+/.nyc_output/
+playwright-report/
+test-results/
+junit.xml
+
+# Deployment & Vercel
+.vercel/
+
+# IDEs, Editors & Project Settings
 .vscode/
 .idea/
 *.suo
@@ -63,9 +93,24 @@ next-env.d.ts
 *.njsproj
 *.sln
 *.sw?
-.DS_Store
-Thumbs.db
+*~
+*.sublime-workspace
+*.sublime-project
 
-# Agent / Tool Artifacts
+# OS Metadata & System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+
+# Agent & AI Tool Workspace Artifacts
 .agents/
+.system_generated/
 skills-lock.json
+scratch/

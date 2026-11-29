@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { checkBotId } from "botid/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { verifyPassword, hashPassword, checkRateLimit } from "@/lib/security";
+import { verifyPassword, hashPassword, checkRateLimit, createAdminSessionToken } from "@/lib/security";
 
 export async function POST(request: Request) {
   const verification = await checkBotId();
@@ -75,14 +75,30 @@ export async function POST(request: Request) {
         .then(() => {});
     }
 
-    return NextResponse.json({
+    const userPayload = {
+      username: admin.username,
+      institutionCode: admin.institution_id,
+      role: admin.role || "admin",
+    };
+
+    const sessionToken = createAdminSessionToken(userPayload);
+
+    const response = NextResponse.json({
       success: true,
-      user: {
-        username: admin.username,
-        institutionCode: admin.institution_id,
-        role: admin.role || "admin",
-      },
+      user: userPayload,
     });
+
+    response.cookies.set({
+      name: "admin_session",
+      value: sessionToken,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60,
+    });
+
+    return response;
   } catch (err: any) {
     console.error("Admin login server error:", err);
     return NextResponse.json(

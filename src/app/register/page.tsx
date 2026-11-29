@@ -101,7 +101,7 @@ export default function Register() {
                         </button>
                     </div>
                     <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
-                        <ShieldCheck size={12} className="text-green-600"/> Save this link safely. It's your key.
+                        <ShieldCheck size={12} className="text-green-600"/> Save this link safely. It&apos;s your key.
                     </p>
                 </div>
 

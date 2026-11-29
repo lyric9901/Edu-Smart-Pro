@@ -39,10 +39,17 @@ export function timingSafeEqualStr(a: string, b: string): boolean {
 }
 
 /**
- * Super Admin Session Token creation and validation using HMAC-SHA256
+ * Cryptographically unguessable runtime key fallback.
+ * Prevents cookie forgery when environment secret is not configured.
  */
+const RUNTIME_ENTROPY_KEY = crypto.randomBytes(32).toString("hex");
+
 function getSigningSecret(): string {
-  return process.env.SUPER_ADMIN_MASTER_KEY || "edusmart-super-admin-internal-salt";
+  return (
+    process.env.SUPER_ADMIN_MASTER_KEY ||
+    process.env.ADMIN_SESSION_SECRET ||
+    RUNTIME_ENTROPY_KEY
+  );
 }
 
 export interface SuperAdminSession {
@@ -73,6 +80,49 @@ export function verifySuperAdminToken(token: string): SuperAdminSession | null {
   try {
     const payload: SuperAdminSession = JSON.parse(Buffer.from(body, "base64url").toString("utf-8"));
     if (payload.role !== "super-admin") return null;
+    if (payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export interface AdminSession {
+  username: string;
+  institutionCode: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
+
+export function createAdminSessionToken(user: {
+  username: string;
+  institutionCode: string;
+  role?: string;
+}): string {
+  const payload: AdminSession = {
+    username: user.username,
+    institutionCode: user.institutionCode,
+    role: user.role || "admin",
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60, // 7 days
+  };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto.createHmac("sha256", getSigningSecret()).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+
+export function verifyAdminSessionToken(token: string): AdminSession | null {
+  if (!token || typeof token !== "string" || !token.includes(".")) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+
+  const expectedSig = crypto.createHmac("sha256", getSigningSecret()).update(body).digest("base64url");
+  if (!timingSafeEqualStr(sig, expectedSig)) return null;
+
+  try {
+    const payload: AdminSession = JSON.parse(Buffer.from(body, "base64url").toString("utf-8"));
+    if (!payload.username || !payload.institutionCode) return null;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
     return payload;
   } catch {

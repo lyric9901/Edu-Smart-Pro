@@ -17,7 +17,7 @@ function LoginPortal() {
 
   const [step, setStep] = useState(1);
   const [schoolName, setSchoolName] = useState("");
-  const [institutionCode, setInstitutionCode] = useState("");
+  const [institutionCode, setInstitutionCode] = useState(() => searchParams.get("code")?.toUpperCase() || "");
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranch, setSelectedBranch] = useState("");
   
@@ -73,8 +73,9 @@ function LoginPortal() {
     // 2. If no session, check for Magic Link in URL
     const urlCode = searchParams.get("code");
     if (urlCode) {
-        setInstitutionCode(urlCode.toUpperCase());
-        verifyCode(urlCode);
+        queueMicrotask(() => {
+            void verifyCode(urlCode);
+        });
     }
   }, [searchParams, router, verifyCode]);
 

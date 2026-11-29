@@ -191,7 +191,7 @@ export async function getAdmin(username: string): Promise<DBAdmin | null> {
   const cleanUsername = username.trim();
   const { data, error } = await supabase
     .from("admins")
-    .select("*")
+    .select("id, username, institution_id, role")
     .ilike("username", cleanUsername)
     .maybeSingle();
 
@@ -199,7 +199,7 @@ export async function getAdmin(username: string): Promise<DBAdmin | null> {
   return {
     id: data.id,
     username: data.username,
-    password: data.password,
+    password: "••••••••",
     institutionCode: data.institution_id,
     role: data.role || "admin",
   };
@@ -349,6 +349,7 @@ export async function getBatches(institutionCode: string, branchId?: string): Pr
   // Map (batchId, studentId) -> attendance dictionary { [date]: status }
   const attendanceMap = new Map<string, Record<string, "present" | "absent" | "late">>();
   (attendanceRes.data || []).forEach((att) => {
+    if (att.status === "not-marked") return;
     const key = `${att.batch_id}__${att.student_id}`;
     if (!attendanceMap.has(key)) attendanceMap.set(key, {});
     attendanceMap.get(key)![att.date] = att.status;
@@ -670,9 +671,31 @@ export async function recordAttendance(
   batchId: string,
   studentId: string | number,
   date: string,
-  status: "present" | "absent" | "late"
+  status: "present" | "absent" | "late" | "not-marked"
 ): Promise<boolean> {
   const sid = String(studentId);
+  if (status === "not-marked") {
+    // When "not marked", delete any existing entry so nothing is stored in Supabase
+    let query = supabase
+      .from("attendance")
+      .delete()
+      .eq("institution_id", institutionCode)
+      .eq("student_id", sid)
+      .eq("date", date);
+
+    if (batchId) {
+      query = query.eq("batch_id", batchId);
+    }
+
+    const { error } = await query;
+
+    if (error) {
+      console.error("Error removing attendance record:", error);
+      throw error;
+    }
+    return true;
+  }
+
   const { error } = await supabase.from("attendance").upsert(
     {
       institution_id: institutionCode,
@@ -695,25 +718,44 @@ export async function recordBulkAttendance(
   institutionCode: string,
   batchId: string,
   date: string,
-  records: { studentId: string | number; status: "present" | "absent" | "late" }[]
+  records: { studentId: string | number; status: "present" | "absent" | "late" | "not-marked" }[]
 ): Promise<boolean> {
   if (records.length === 0) return true;
 
-  const rows = records.map((r) => ({
-    institution_id: institutionCode,
-    batch_id: batchId,
-    student_id: String(r.studentId),
-    date,
-    status: r.status,
-  }));
+  const toDelete = records.filter((r) => r.status === "not-marked").map((r) => String(r.studentId));
+  const toUpsert = records.filter((r) => r.status !== "not-marked");
 
-  const { error } = await supabase
-    .from("attendance")
-    .upsert(rows, { onConflict: "institution_id,batch_id,student_id,date" });
-  if (error) {
-    console.error("Error recording bulk attendance:", error);
-    throw error;
+  if (toDelete.length > 0) {
+    const { error: delError } = await supabase
+      .from("attendance")
+      .delete()
+      .eq("institution_id", institutionCode)
+      .eq("date", date)
+      .in("student_id", toDelete);
+    if (delError) {
+      console.error("Error removing bulk attendance records:", delError);
+      throw delError;
+    }
   }
+
+  if (toUpsert.length > 0) {
+    const rows = toUpsert.map((r) => ({
+      institution_id: institutionCode,
+      batch_id: batchId,
+      student_id: String(r.studentId),
+      date,
+      status: r.status,
+    }));
+
+    const { error } = await supabase
+      .from("attendance")
+      .upsert(rows, { onConflict: "institution_id,batch_id,student_id,date" });
+    if (error) {
+      console.error("Error recording bulk attendance:", error);
+      throw error;
+    }
+  }
+
   return true;
 }
 
@@ -846,7 +888,7 @@ export async function updateExamScore(
 export async function createAssignment(
   institutionCode: string,
   batchId: string,
-  assignment: { id?: string; title: string; description?: string; dueDate?: string }
+  assignment: { id?: string; title: string; description?: string; dueDate?: string; createdAt?: string }
 ): Promise<string> {
   const asgId = assignment.id || Date.now().toString();
   const { error } = await supabase.from("assignments").upsert({
@@ -1120,6 +1162,35 @@ export async function addDirectNotification(
   return id;
 }
 
+/**
+ * Remove an attendance alert notification for a specific student and date.
+ * Ensures that if an admin changes absent to present or not-marked, no stale alert remains in inbox.
+ */
+export async function removeDirectAttendanceAlert(
+  userId: string,
+  date: string,
+  institutionCode?: string
+): Promise<boolean> {
+  const sid = String(userId).trim();
+  const cleanDate = String(date).trim();
+  let query = supabase
+    .from("notifications")
+    .delete()
+    .eq("user_id", sid)
+    .ilike("text", `%${cleanDate}%`);
+
+  if (institutionCode) {
+    query = query.eq("institution_id", institutionCode);
+  }
+
+  const { error } = await query;
+  if (error) {
+    console.warn("Could not remove attendance alert from notifications:", error);
+    return false;
+  }
+  return true;
+}
+
 // ==========================================
 // REALTIME SUBSCRIPTIONS
 // ==========================================
@@ -1191,8 +1262,8 @@ export function subscribeToBatches(
 }
 
 export interface StudentDataSubscriptionCallbacks {
-  onAttendanceUpdate: (date: string, status: "present" | "absent" | "late") => void;
-  onFullAttendanceRefresh?: (attendance: Record<string, "present" | "absent" | "late">) => void;
+  onAttendanceUpdate: (date: string, status: "present" | "absent" | "late" | "not-marked") => void;
+  onFullAttendanceRefresh?: (attendance: Record<string, "present" | "absent" | "late" | "not-marked">) => void;
   onAssignmentsUpdate?: (assignments: DBAssignment[]) => void;
   onTimetableUpdate?: (timetable: DBTimeSlot[]) => void;
   onBatchInfoUpdate?: (info: { name: string; timing: { start?: string; end?: string } }) => void;
@@ -1221,6 +1292,7 @@ export function subscribeToStudentData(
       if (attRes.data && callbacks.onFullAttendanceRefresh) {
         const attDict: Record<string, "present" | "absent" | "late"> = {};
         attRes.data.forEach((row: any) => {
+          if (row.status === "not-marked") return;
           attDict[row.date] = row.status;
         });
         callbacks.onFullAttendanceRefresh(attDict);
@@ -1287,6 +1359,9 @@ export function subscribeToStudentData(
       (payload: any) => {
         if (payload.new && payload.new.date && payload.new.status) {
           callbacks.onAttendanceUpdate(payload.new.date, payload.new.status);
+        } else if (payload.old && payload.old.date) {
+          callbacks.onAttendanceUpdate(payload.old.date, "not-marked");
+          fetchStudentData();
         } else {
           fetchStudentData();
         }

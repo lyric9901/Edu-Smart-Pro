@@ -2,7 +2,7 @@
 import { z } from "zod";
 import toast from "react-hot-toast";
 
-import { useState, useEffect, useMemo, useRef, Suspense } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { 
@@ -70,6 +70,8 @@ const viewVariants = {
     exit: (direction: any) => ({ opacity: 0, x: direction === 'right' ? -14 : 14, transition: { duration: 0.12 } })
 };
 
+const emptySubscribe = () => () => {};
+
 function StudentContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -77,7 +79,7 @@ function StudentContent() {
 
     const [students, setStudents] = useState([]);
     const [activeStudentIndex, setActiveStudentIndex] = useState(0);
-    const [activeTab, setActiveTab] = useState("dashboard");
+    const [activeTab, setActiveTab] = useState(() => searchParams.get("tab") || "dashboard");
     const [loading, setLoading] = useState(true);
     const [notices, setNotices] = useState([]);
     const [userNotifications, setUserNotifications] = useState<any[]>([]);
@@ -94,7 +96,7 @@ function StudentContent() {
     const seenInCurrentInboxRef = useRef<Set<string>>(new Set());
     const prevTabRef = useRef<string>("dashboard");
 
-    const [mounted, setMounted] = useState(false);
+    const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const [schoolName, setSchoolName] = useState("Loading...");
 
     const [assignments, setAssignments] = useState([]);
@@ -115,27 +117,34 @@ function StudentContent() {
     useEffect(() => {
         const tabParam = searchParams.get("tab");
         if (tabParam) {
-            setActiveTab(tabParam);
+            queueMicrotask(() => setActiveTab(tabParam));
         }
     }, [searchParams]);
 
     useEffect(() => {
-        setMounted(true);
-
-        const storedList = localStorage.getItem("eduSmartStudentsList");
-        if (storedList) {
-            setStudents(JSON.parse(storedList));
-            setLoading(false);
-        } else {
-            const singleStudent = localStorage.getItem("eduSmartStudent");
-            if (singleStudent) {
-                const s = JSON.parse(singleStudent);
-                setStudents([s]);
-                localStorage.setItem("eduSmartStudentsList", JSON.stringify([s]));
-                setLoading(false);
+        try {
+            const storedList = localStorage.getItem("eduSmartStudentsList");
+            if (storedList) {
+                const parsed = JSON.parse(storedList);
+                queueMicrotask(() => {
+                    setStudents(parsed);
+                    setLoading(false);
+                });
             } else {
-                router.push("/");
+                const singleStudent = localStorage.getItem("eduSmartStudent");
+                if (singleStudent) {
+                    const s = JSON.parse(singleStudent);
+                    localStorage.setItem("eduSmartStudentsList", JSON.stringify([s]));
+                    queueMicrotask(() => {
+                        setStudents([s]);
+                        setLoading(false);
+                    });
+                } else {
+                    router.push("/");
+                }
             }
+        } catch {
+            router.push("/");
         }
     }, [router]);
 
@@ -196,7 +205,12 @@ function StudentContent() {
                         const newStudents = [...prev];
                         const target = newStudents[activeStudentIndex];
                         if (target) {
-                            const updatedAttendance = { ...(target.attendance || {}), [date]: status };
+                            const updatedAttendance = { ...(target.attendance || {}) };
+                            if (status === "not-marked") {
+                                delete updatedAttendance[date];
+                            } else {
+                                updatedAttendance[date] = status;
+                            }
                             newStudents[activeStudentIndex] = { ...target, attendance: updatedAttendance };
                             try {
                                 localStorage.setItem("eduSmartStudentsList", JSON.stringify(newStudents));
@@ -278,11 +292,12 @@ function StudentContent() {
         };
     }, [currentStudent?.institutionCode, currentStudent?.batchId, currentStudent?.id, activeStudentIndex]);
 
+    const studentNotifications = currentStudent?.notifications;
     const allMessages = useMemo(() => {
         const dismissedSet = new Set(dismissedNoticeIds);
 
-        const personalFromBatch = Array.isArray(currentStudent?.notifications)
-            ? currentStudent.notifications.map((val: any) => ({ ...val, isPersonal: true }))
+        const personalFromBatch = Array.isArray(studentNotifications)
+            ? studentNotifications.map((val: any) => ({ ...val, isPersonal: true }))
             : [];
 
         const personalFromUser = Array.isArray(userNotifications)
@@ -304,9 +319,9 @@ function StudentContent() {
         return [...Array.from(personalMap.values()), ...global].sort(
             (a: any, b: any) => getTimestamp(b.date || b.createdAt) - getTimestamp(a.date || a.createdAt)
         );
-    }, [currentStudent?.notifications, userNotifications, notices, dismissedNoticeIds]);
+    }, [studentNotifications, userNotifications, notices, dismissedNoticeIds]);
 
-    const clearSeenNotifications = async (idsToDelete: string[]) => {
+    const clearSeenNotifications = useCallback(async (idsToDelete: string[]) => {
         if (!idsToDelete || idsToDelete.length === 0) return;
         const deleteSet = new Set(idsToDelete.map(String));
 
@@ -338,7 +353,7 @@ function StudentContent() {
             }
             return next;
         });
-    };
+    }, [currentStudent?.id, currentStudent?.phone, currentStudent?.name, activeStudentIndex]);
 
     const deleteSingleMessage = (id: string) => {
         clearSeenNotifications([id]);
@@ -365,7 +380,7 @@ function StudentContent() {
                 clearSeenNotifications(toDelete);
             }
         }
-    }, [activeTab]);
+    }, [activeTab, clearSeenNotifications]);
 
     // Ensure seen notifications are purged if user closes or reloads page while in Inbox
     useEffect(() => {
