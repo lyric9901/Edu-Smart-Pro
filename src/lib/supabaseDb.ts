@@ -88,11 +88,12 @@ export interface DBNotice {
 // ==========================================
 
 export async function getInstitution(code: string): Promise<DBInstitution | null> {
+  const cleanCode = (code || "").trim().toUpperCase();
   const { data, error } = await supabase
     .from("institutions")
     .select("*")
-    .eq("id", code)
-    .single();
+    .eq("id", cleanCode)
+    .maybeSingle();
 
   if (error || !data) return null;
   return {
@@ -157,10 +158,11 @@ export async function deleteInstitution(code: string): Promise<boolean> {
 }
 
 export async function getBranches(institutionCode: string): Promise<DBBranch[]> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { data, error } = await supabase
     .from("branches")
     .select("*")
-    .eq("institution_id", institutionCode);
+    .eq("institution_id", cleanInst);
 
   if (error) {
     console.error("Error fetching branches:", error);
@@ -175,9 +177,10 @@ export async function getBranches(institutionCode: string): Promise<DBBranch[]> 
 }
 
 export async function createBranch(institutionCode: string, id: string, name: string): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase.from("branches").upsert({
     id,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     name,
   });
   if (error) {
@@ -212,11 +215,12 @@ export async function createAdmin(admin: {
   role?: string;
 }): Promise<boolean> {
   const cleanUsername = admin.username.trim();
+  const cleanInst = (admin.institutionCode || "").trim().toUpperCase();
   const hashedPassword = await hashPassword(admin.password.trim());
   const { error } = await supabase.from("admins").upsert({
     username: cleanUsername,
     password: hashedPassword,
-    institution_id: admin.institutionCode.trim(),
+    institution_id: cleanInst,
     role: admin.role || "admin",
   });
   if (error) {
@@ -295,10 +299,11 @@ export async function getAllInstitutionsWithAdmins(): Promise<{
 // ==========================================
 
 export async function getBatches(institutionCode: string, branchId?: string): Promise<DBBatch[]> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   let query = supabase
     .from("batches")
     .select("*")
-    .eq("institution_id", institutionCode);
+    .eq("institution_id", cleanInst);
 
   if (branchId) {
     query = query.eq("branch_id", branchId);
@@ -323,13 +328,13 @@ export async function getBatches(institutionCode: string, branchId?: string): Pr
     assignmentsRes,
     timetableRes,
   ] = await Promise.all([
-    supabase.from("students").select("id, name, phone, roll_number, performance").eq("institution_id", institutionCode),
-    supabase.from("batch_students").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
-    supabase.from("attendance").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
-    supabase.from("fee_records").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
-    supabase.from("exam_scores").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
-    supabase.from("assignments").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
-    supabase.from("timetable_slots").select("*").eq("institution_id", institutionCode).in("batch_id", batchIds),
+    supabase.from("students").select("id, name, phone, roll_number, performance").eq("institution_id", cleanInst),
+    supabase.from("batch_students").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
+    supabase.from("attendance").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
+    supabase.from("fee_records").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
+    supabase.from("exam_scores").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
+    supabase.from("assignments").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
+    supabase.from("timetable_slots").select("*").eq("institution_id", cleanInst).in("batch_id", batchIds),
   ]);
 
   // Index students
@@ -463,9 +468,10 @@ export async function createBatch(
   name: string,
   branchId?: string
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase.from("batches").upsert({
     id,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     branch_id: branchId || null,
     name,
   });
@@ -481,6 +487,7 @@ export async function updateBatch(
   batchId: string,
   updates: { name?: string; branchId?: string; timing?: { start: string; end: string } }
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const payload: any = {};
   if (updates.name !== undefined) payload.name = updates.name;
   if (updates.branchId !== undefined) payload.branch_id = updates.branchId;
@@ -492,7 +499,7 @@ export async function updateBatch(
   const { error } = await supabase
     .from("batches")
     .update(payload)
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", batchId);
 
   if (error) {
@@ -503,10 +510,11 @@ export async function updateBatch(
 }
 
 export async function deleteBatch(institutionCode: string, batchId: string): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("batches")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", batchId);
 
   if (error) {
@@ -531,13 +539,14 @@ export async function addStudent(
     password?: string;
   }
 ): Promise<string> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const studentId = String(student.id || Date.now());
   const hashedPassword = student.password ? await hashPassword(student.password.trim()) : "";
 
   // 1. Upsert student in students table
   const { error: sError } = await supabase.from("students").upsert({
     id: studentId,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     name: student.name.trim(),
     phone: student.phone ? String(student.phone).trim() : "N/A",
     roll_number: student.rollNumber ? String(student.rollNumber).trim() : "",
@@ -552,7 +561,7 @@ export async function addStudent(
   // 2. Link student to batch in batch_students junction
   const { error: bsError } = await supabase.from("batch_students").upsert(
     {
-      institution_id: institutionCode,
+      institution_id: cleanInst,
       batch_id: batchId,
       student_id: studentId,
     },
@@ -579,11 +588,12 @@ export async function addMultipleStudents(
   }[]
 ): Promise<boolean> {
   if (students.length === 0) return true;
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
 
   const studentsRows = await Promise.all(
     students.map(async (s, idx) => ({
       id: String(s.id || `student_${Date.now()}_${idx}`),
-      institution_id: institutionCode,
+      institution_id: cleanInst,
       name: s.name.trim(),
       phone: s.phone ? String(s.phone).trim() : "N/A",
       roll_number: s.rollNumber ? String(s.rollNumber).trim() : "",
@@ -598,7 +608,7 @@ export async function addMultipleStudents(
   }
 
   const junctionRows = studentsRows.map((s) => ({
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     batch_id: batchId,
     student_id: s.id,
   }));
@@ -619,11 +629,12 @@ export async function removeStudentFromBatch(
   batchId: string,
   studentId: string | number
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
   const { error } = await supabase
     .from("batch_students")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("batch_id", batchId)
     .eq("student_id", sid);
 
@@ -639,6 +650,7 @@ export async function updateStudentProfile(
   studentId: string | number,
   updates: { name?: string; phone?: string; rollNumber?: string; password?: string; performance?: number }
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
   const payload: any = {};
   if (updates.name !== undefined) payload.name = updates.name.trim();
@@ -652,7 +664,7 @@ export async function updateStudentProfile(
   const { error } = await supabase
     .from("students")
     .update(payload)
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", sid);
 
   if (error) {
@@ -673,32 +685,12 @@ export async function recordAttendance(
   date: string,
   status: "present" | "absent" | "late" | "not-marked"
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
-  if (status === "not-marked") {
-    // When "not marked", delete any existing entry so nothing is stored in Supabase
-    let query = supabase
-      .from("attendance")
-      .delete()
-      .eq("institution_id", institutionCode)
-      .eq("student_id", sid)
-      .eq("date", date);
-
-    if (batchId) {
-      query = query.eq("batch_id", batchId);
-    }
-
-    const { error } = await query;
-
-    if (error) {
-      console.error("Error removing attendance record:", error);
-      throw error;
-    }
-    return true;
-  }
 
   const { error } = await supabase.from("attendance").upsert(
     {
-      institution_id: institutionCode,
+      institution_id: cleanInst,
       batch_id: batchId,
       student_id: sid,
       date,
@@ -721,39 +713,22 @@ export async function recordBulkAttendance(
   records: { studentId: string | number; status: "present" | "absent" | "late" | "not-marked" }[]
 ): Promise<boolean> {
   if (records.length === 0) return true;
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
 
-  const toDelete = records.filter((r) => r.status === "not-marked").map((r) => String(r.studentId));
-  const toUpsert = records.filter((r) => r.status !== "not-marked");
+  const rows = records.map((r) => ({
+    institution_id: cleanInst,
+    batch_id: batchId,
+    student_id: String(r.studentId),
+    date,
+    status: r.status,
+  }));
 
-  if (toDelete.length > 0) {
-    const { error: delError } = await supabase
-      .from("attendance")
-      .delete()
-      .eq("institution_id", institutionCode)
-      .eq("date", date)
-      .in("student_id", toDelete);
-    if (delError) {
-      console.error("Error removing bulk attendance records:", delError);
-      throw delError;
-    }
-  }
-
-  if (toUpsert.length > 0) {
-    const rows = toUpsert.map((r) => ({
-      institution_id: institutionCode,
-      batch_id: batchId,
-      student_id: String(r.studentId),
-      date,
-      status: r.status,
-    }));
-
-    const { error } = await supabase
-      .from("attendance")
-      .upsert(rows, { onConflict: "institution_id,batch_id,student_id,date" });
-    if (error) {
-      console.error("Error recording bulk attendance:", error);
-      throw error;
-    }
+  const { error } = await supabase
+    .from("attendance")
+    .upsert(rows, { onConflict: "institution_id,batch_id,student_id,date" });
+  if (error) {
+    console.error("Error recording bulk attendance:", error);
+    throw error;
   }
 
   return true;
@@ -768,10 +743,11 @@ export async function recordFee(
   status: "paid" | "pending",
   amount = 0
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
   const { error } = await supabase.from("fee_records").upsert(
     {
-      institution_id: institutionCode,
+      institution_id: cleanInst,
       batch_id: batchId,
       student_id: sid,
       year,
@@ -799,9 +775,10 @@ export async function recordBulkFees(
   status: "paid" | "pending"
 ): Promise<boolean> {
   if (studentIds.length === 0) return true;
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
 
   const rows = studentIds.map((sid) => ({
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     batch_id: batchId,
     student_id: String(sid),
     year,
@@ -830,12 +807,13 @@ export async function saveExamScore(
   studentId: string | number,
   scoreData: { id?: string | number; name: string; score: number; date?: string }
 ): Promise<string> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
   const scoreId = String(scoreData.id || Date.now());
 
   const { error } = await supabase.from("exam_scores").upsert({
     id: scoreId,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     batch_id: batchId,
     student_id: sid,
     name: scoreData.name,
@@ -851,10 +829,11 @@ export async function saveExamScore(
 }
 
 export async function deleteExamScore(institutionCode: string, scoreId: string | number): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("exam_scores")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", String(scoreId));
 
   if (error) {
@@ -869,13 +848,14 @@ export async function updateExamScore(
   scoreId: string | number,
   updates: { name: string; score: number }
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("exam_scores")
     .update({
       name: updates.name,
       score: Number(updates.score),
     })
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", String(scoreId));
 
   if (error) {
@@ -890,10 +870,11 @@ export async function createAssignment(
   batchId: string,
   assignment: { id?: string; title: string; description?: string; dueDate?: string; createdAt?: string }
 ): Promise<string> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const asgId = assignment.id || Date.now().toString();
   const { error } = await supabase.from("assignments").upsert({
     id: asgId,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     batch_id: batchId,
     title: assignment.title.trim(),
     description: assignment.description?.trim() || "",
@@ -908,10 +889,11 @@ export async function createAssignment(
 }
 
 export async function deleteAssignment(institutionCode: string, assignmentId: string): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("assignments")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", assignmentId);
 
   if (error) {
@@ -926,17 +908,18 @@ export async function saveTimetable(
   batchId: string,
   slots: DBTimeSlot[]
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   // Delete previous slots for this batch and insert new ones
   await supabase
     .from("timetable_slots")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("batch_id", batchId);
 
   if (slots.length > 0) {
     const rows = slots.map((s, idx) => ({
       id: s.id || `slot_${Date.now()}_${idx}`,
-      institution_id: institutionCode,
+      institution_id: cleanInst,
       batch_id: batchId,
       day: s.day,
       subject: s.subject,
@@ -960,13 +943,14 @@ export async function saveBatchTiming(
   batchId: string,
   timing: { start: string; end: string }
 ): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("batches")
     .update({
       timing_start: timing.start,
       timing_end: timing.end,
     })
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", batchId);
 
   if (error) {
@@ -981,10 +965,11 @@ export async function saveBatchTiming(
 // ==========================================
 
 export async function getNotices(institutionCode: string): Promise<DBNotice[]> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { data, error } = await supabase
     .from("notices")
     .select("*")
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -1006,10 +991,11 @@ export async function createNotice(
   institutionCode: string,
   notice: { id?: string; text: string; sender: string; type?: string; date?: string }
 ): Promise<string> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const id = notice.id || `notice_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const { error } = await supabase.from("notices").upsert({
     id,
-    institution_id: institutionCode,
+    institution_id: cleanInst,
     text: notice.text,
     sender: notice.sender || "Admin",
     type: notice.type || "notice",
@@ -1024,10 +1010,11 @@ export async function createNotice(
 }
 
 export async function deleteNotice(institutionCode: string, noticeId: string): Promise<boolean> {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const { error } = await supabase
     .from("notices")
     .delete()
-    .eq("institution_id", institutionCode)
+    .eq("institution_id", cleanInst)
     .eq("id", noticeId);
 
   if (error) {
@@ -1086,13 +1073,14 @@ export async function getUserProfile(userId: string): Promise<{
 }
 
 export async function saveFCMToken(userId: string, token: string, institutionCode?: string): Promise<boolean> {
+  const cleanInst = institutionCode ? institutionCode.trim().toUpperCase() : undefined;
   const current = await getUserProfile(userId);
   const currentTokens = current?.fcmTokens || [];
   const updatedTokens = Array.from(new Set([...currentTokens, token]));
 
   const { error } = await supabase.from("users").upsert({
     id: userId,
-    ...(institutionCode && { institution_id: institutionCode }),
+    ...(cleanInst && { institution_id: cleanInst }),
     fcm_tokens: updatedTokens,
     updated_at: new Date().toISOString(),
   });
@@ -1135,19 +1123,20 @@ export async function addDirectNotification(
     batchId?: string;
   }
 ): Promise<string> {
+  const cleanInst = notif.institutionCode ? notif.institutionCode.trim().toUpperCase() : undefined;
   const id = notif.id || `notif_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
   // Ensure user exists
   await supabase.from("users").upsert({
     id: userId,
-    ...(notif.institutionCode && { institution_id: notif.institutionCode }),
+    ...(cleanInst && { institution_id: cleanInst }),
     updated_at: new Date().toISOString(),
   });
 
   const { error } = await supabase.from("notifications").upsert({
     id,
     user_id: userId,
-    institution_id: notif.institutionCode || null,
+    institution_id: cleanInst || null,
     batch_id: notif.batchId || null,
     title: notif.title,
     text: notif.text,
@@ -1171,6 +1160,7 @@ export async function removeDirectAttendanceAlert(
   date: string,
   institutionCode?: string
 ): Promise<boolean> {
+  const cleanInst = institutionCode ? institutionCode.trim().toUpperCase() : undefined;
   const sid = String(userId).trim();
   const cleanDate = String(date).trim();
   let query = supabase
@@ -1179,8 +1169,8 @@ export async function removeDirectAttendanceAlert(
     .eq("user_id", sid)
     .ilike("text", `%${cleanDate}%`);
 
-  if (institutionCode) {
-    query = query.eq("institution_id", institutionCode);
+  if (cleanInst) {
+    query = query.eq("institution_id", cleanInst);
   }
 
   const { error } = await query;
@@ -1199,65 +1189,44 @@ export function subscribeToBatches(
   institutionCode: string,
   onChange: (batches: DBBatch[]) => void
 ): () => void {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   // Initial fetch
-  getBatches(institutionCode).then((batches) => onChange(batches));
+  getBatches(cleanInst).then((batches) => onChange(batches));
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   const debouncedFetch = () => {
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      getBatches(institutionCode).then((b) => onChange(b));
+      getBatches(cleanInst).then((b) => onChange(b));
     }, 150);
   };
 
-  const channelName = `batches_rt_${institutionCode}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const channel = supabase
-    .channel(channelName)
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "batches", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "students", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "batch_students", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "attendance", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "fee_records", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "exam_scores", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "assignments", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "timetable_slots", filter: `institution_id=eq.${institutionCode}` },
-      debouncedFetch
-    )
-    .subscribe();
+  const tables = [
+    "batches",
+    "students",
+    "batch_students",
+    "attendance",
+    "fee_records",
+    "exam_scores",
+    "assignments",
+    "timetable_slots",
+  ];
+
+  const salt = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const channels = tables.map((tbl) =>
+    supabase
+      .channel(`batches_rt_${cleanInst}_${tbl}_${salt}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: tbl, filter: `institution_id=eq.${cleanInst}` },
+        debouncedFetch
+      )
+      .subscribe()
+  );
 
   return () => {
     if (debounceTimer) clearTimeout(debounceTimer);
-    supabase.removeChannel(channel);
+    channels.forEach((ch) => supabase.removeChannel(ch));
   };
 }
 
@@ -1276,17 +1245,18 @@ export function subscribeToStudentData(
   studentId: string | number,
   callbacks: StudentDataSubscriptionCallbacks
 ): () => void {
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
   const sid = String(studentId);
 
   // 1. Initial Targeted Fetch for this specific student
   const fetchStudentData = async () => {
     try {
       const [attRes, feeRes, asgRes, timeRes, batchRes] = await Promise.all([
-        supabase.from("attendance").select("date, status").eq("institution_id", institutionCode).eq("student_id", sid),
-        supabase.from("fee_records").select("year, month, status").eq("institution_id", institutionCode).eq("student_id", sid),
-        batchId ? supabase.from("assignments").select("*").eq("institution_id", institutionCode).eq("batch_id", batchId) : Promise.resolve({ data: [] }),
-        batchId ? supabase.from("timetable_slots").select("*").eq("institution_id", institutionCode).eq("batch_id", batchId) : Promise.resolve({ data: [] }),
-        batchId ? supabase.from("batches").select("name, timing_start, timing_end").eq("institution_id", institutionCode).eq("id", batchId).maybeSingle() : Promise.resolve({ data: null })
+        supabase.from("attendance").select("date, status").eq("institution_id", cleanInst).eq("student_id", sid),
+        supabase.from("fee_records").select("year, month, status").eq("institution_id", cleanInst).eq("student_id", sid),
+        batchId ? supabase.from("assignments").select("*").eq("institution_id", cleanInst).eq("batch_id", batchId) : Promise.resolve({ data: [] }),
+        batchId ? supabase.from("timetable_slots").select("*").eq("institution_id", cleanInst).eq("batch_id", batchId) : Promise.resolve({ data: [] }),
+        batchId ? supabase.from("batches").select("name, timing_start, timing_end").eq("institution_id", cleanInst).eq("id", batchId).maybeSingle() : Promise.resolve({ data: null })
       ]);
 
       if (attRes.data && callbacks.onFullAttendanceRefresh) {
@@ -1348,11 +1318,13 @@ export function subscribeToStudentData(
 
   fetchStudentData();
 
-  // 2. Realtime Channel with isolated unique channel identifier
-  const channelName = `std_rt_${institutionCode}_${sid}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const channel = supabase
-    .channel(channelName)
-    // Instant attendance event stream
+  // 2. Realtime Channels with isolated topics
+  const salt = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const channels: any[] = [];
+
+  // Attendance channel
+  const attChannel = supabase
+    .channel(`std_rt_att_${cleanInst}_${sid}_${salt}`)
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "attendance", filter: `student_id=eq.${sid}` },
@@ -1367,17 +1339,26 @@ export function subscribeToStudentData(
         }
       }
     )
-    // Instant fee event stream
+    .subscribe();
+  channels.push(attChannel);
+
+  // Fee channel
+  const feeChannel = supabase
+    .channel(`std_rt_fee_${cleanInst}_${sid}_${salt}`)
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "fee_records", filter: `student_id=eq.${sid}` },
       () => {
         fetchStudentData();
       }
-    );
+    )
+    .subscribe();
+  channels.push(feeChannel);
 
+  // Batch-level channels (assignments & timetable)
   if (batchId) {
-    channel
+    const batchChannel = supabase
+      .channel(`std_rt_batch_${cleanInst}_${batchId}_${salt}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "assignments", filter: `batch_id=eq.${batchId}` },
@@ -1385,7 +1366,7 @@ export function subscribeToStudentData(
           supabase
             .from("assignments")
             .select("*")
-            .eq("institution_id", institutionCode)
+            .eq("institution_id", cleanInst)
             .eq("batch_id", batchId)
             .then((res) => {
               if (res.data && callbacks.onAssignmentsUpdate) {
@@ -1409,7 +1390,7 @@ export function subscribeToStudentData(
           supabase
             .from("timetable_slots")
             .select("*")
-            .eq("institution_id", institutionCode)
+            .eq("institution_id", cleanInst)
             .eq("batch_id", batchId)
             .then((res) => {
               if (res.data && callbacks.onTimetableUpdate) {
@@ -1427,13 +1408,13 @@ export function subscribeToStudentData(
               }
             });
         }
-      );
+      )
+      .subscribe();
+    channels.push(batchChannel);
   }
 
-  channel.subscribe();
-
   return () => {
-    supabase.removeChannel(channel);
+    channels.forEach((ch) => supabase.removeChannel(ch));
   };
 }
 
@@ -1441,15 +1422,16 @@ export function subscribeToNotices(
   institutionCode: string,
   onChange: (notices: DBNotice[]) => void
 ): () => void {
-  getNotices(institutionCode).then((notices) => onChange(notices));
+  const cleanInst = (institutionCode || "").trim().toUpperCase();
+  getNotices(cleanInst).then((notices) => onChange(notices));
 
-  const channelName = `notices_rt_${institutionCode}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const channelName = `notices_rt_${cleanInst}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const channel = supabase
     .channel(channelName)
     .on(
       "postgres_changes",
-      { event: "*", schema: "public", table: "notices", filter: `institution_id=eq.${institutionCode}` },
-      () => getNotices(institutionCode).then((n) => onChange(n))
+      { event: "*", schema: "public", table: "notices", filter: `institution_id=eq.${cleanInst}` },
+      () => getNotices(cleanInst).then((n) => onChange(n))
     )
     .subscribe();
 

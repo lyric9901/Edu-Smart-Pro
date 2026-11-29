@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  font-size: 90%;
   color-scheme: light;
   --background: #f7fafc;
   --foreground: #111827;
@@ -29,6 +30,10 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  font-size: 90%;
 }
 
 html,

@@ -1,0 +1,23 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - heading "EduSmart Portal" [level=1] [ref=f1e13]
+    - generic [ref=f1e14]:
+      - button "Student" [ref=f1e15]
+      - button "Admin" [ref=f1e19]
+    - generic [ref=f1e23]:
+      - generic [ref=f1e25]:
+        - textbox "Enter Institution Code" [ref=f1e31]
+        - button "Verify Code" [ref=f1e32]
+      - generic [ref=f1e35]:
+        - paragraph [ref=f1e36]: Tutor or Coaching Owner?
+        - link "Register Your Coaching Free →" [ref=f1e37] [cursor=pointer]:
+          - /url: /register
+  - generic [ref=f1e38]:
+    - generic [ref=f1e42]:
+      - heading "Install EduSmart Pro" [level=3] [ref=f1e43]
+      - paragraph [ref=f1e44]: Add to home screen for faster access & offline mode.
+    - generic [ref=f1e45]:
+      - button "Install" [ref=f1e46]
+      - button "Not Now" [ref=f1e50]
+  - button "Open Next.js Dev Tools" [ref=f1e56] [cursor=pointer]
+  - alert [ref=f1e60]

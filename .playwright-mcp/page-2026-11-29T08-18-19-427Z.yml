@@ -1,0 +1,230 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: 🇮🇳 Built for Indian Institutes — Modern Coaching & School ERP
+    - banner [ref=e4]:
+      - navigation "Main Navigation" [ref=e5]:
+        - generic [ref=e6]:
+          - generic [ref=e7]: EduSmartPro
+          - button "Open menu" [ref=e12]
+    - main [ref=e14]:
+      - region "Smart Institute ERP. Built for Indian Institutes." [ref=e15]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: School & Coaching Management App and ERP Software
+          - heading "Smart Institute ERP. Built for Indian Institutes." [level=1] [ref=e23]
+          - paragraph [ref=e24]: Replace bulky legacy software with India's fastest School & Coaching Management ERP. 1-Click batch attendance, fee tracking with digital receipts, homework & timetable management.
+          - generic [ref=e25]:
+            - generic [ref=e26]: 7 Days Free Trial
+            - generic [ref=e30]: No Hidden Charges
+            - generic [ref=e34]: Cancel Anytime
+            - generic [ref=e38]: Easy Excel Import/Export
+          - generic [ref=e43]:
+            - link "Start 7-Day Free Trial" [ref=e44] [cursor=pointer]:
+              - /url: /register
+            - link "Institute Login" [ref=e47] [cursor=pointer]:
+              - /url: /login
+          - generic [ref=e48]:
+            - generic [ref=e49]:
+              - generic [ref=e50]: A
+              - generic [ref=e51]: B
+              - generic [ref=e52]: C
+              - generic [ref=e53]: D
+            - paragraph [ref=e54]: Built for Coaching Centers & Schools across India • Dedicated Institute ERP
+      - region "Everything Your School & Coaching Needs" [ref=e55]:
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - generic [ref=e58]: All Features Included
+            - heading "Everything Your School & Coaching Needs" [level=2] [ref=e59]
+            - paragraph [ref=e60]: A single unified ERP application. Zero clunky Excel spreadsheets or manual paper registers.
+          - generic [ref=e61]:
+            - generic [ref=e62]:
+              - heading "Student & Batch Management" [level=3] [ref=e69]
+              - paragraph [ref=e70]: Manage hundreds of students across multiple batches, courses, and classes with student IDs, parent contact info, and academic history.
+            - generic [ref=e71]:
+              - heading "1-Click Batch Attendance" [level=3] [ref=e75]
+              - paragraph [ref=e76]: Mark attendance in seconds with quick filters and send WhatsApp updates to parents in a single click.
+            - generic [ref=e77]:
+              - heading "Fee Tracking & Digital Receipts" [level=3] [ref=e81]
+              - paragraph [ref=e82]: Track fee installments, pending dues, and send WhatsApp payment reminders. Instantly generate official digital receipts with one tap.
+            - generic [ref=e83]:
+              - heading "Real-Time Parent Portal & Notice Board" [level=3] [ref=e88]
+              - paragraph [ref=e89]: Parents view attendance records, fee payment history, homework, and institute notices directly on their mobile portal.
+            - generic [ref=e90]:
+              - heading "Digital Assignment Manager" [level=3] [ref=e94]
+              - paragraph [ref=e95]: Post homework tasks, share syllabus notes, and manage class assignments without clunky paper sheets.
+            - generic [ref=e96]:
+              - heading "Easy CSV Import & Export (Zero Lock-in)" [level=3] [ref=e101]
+              - paragraph [ref=e102]: Full data freedom. Import your entire student directory from Excel in seconds and export reports anytime with zero vendor lock-in.
+          - generic [ref=e103]:
+            - button "Go to feature 1" [ref=e104]
+            - button "Go to feature 2" [ref=e105]
+            - button "Go to feature 3" [ref=e106]
+            - button "Go to feature 4" [ref=e107]
+            - button "Go to feature 5" [ref=e108]
+            - button "Go to feature 6" [ref=e109]
+      - region "Why Educators Choose EduSmart Pro Over Legacy ERPs" [ref=e110]:
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - generic [ref=e113]: Transparent Comparison
+            - heading "Why Educators Choose EduSmart Pro Over Legacy ERPs" [level=2] [ref=e114]
+            - paragraph [ref=e115]: Compare what traditional ERP vendors charge versus what you get with EduSmart Pro.
+          - generic [ref=e117]:
+            - generic [ref=e119]:
+              - generic [ref=e120]: Pricing & Contracts
+              - generic [ref=e125]:
+                - generic [ref=e126]: Legacy ERP
+                - text: ₹30,000 – ₹80,000 upfront with locked yearly contracts
+              - generic [ref=e130]:
+                - generic [ref=e131]: EduSmart Pro
+                - text: Starting at ₹299/mo, cancel subscription anytime
+            - generic [ref=e133]:
+              - generic [ref=e134]: Free Trial
+              - generic [ref=e139]:
+                - generic [ref=e140]: Legacy ERP
+                - text: No trial, only scripted sales demos
+              - generic [ref=e144]:
+                - generic [ref=e145]: EduSmart Pro
+                - text: Full 7 Days Free Trial, zero hidden charges, no card required
+            - generic [ref=e147]:
+              - generic [ref=e148]: Data Ownership & Portability
+              - generic [ref=e153]:
+                - generic [ref=e154]: Legacy ERP
+                - text: Vendor lock-in; hard or costly to export database
+              - generic [ref=e158]:
+                - generic [ref=e159]: EduSmart Pro
+                - text: 100% data ownership; 1-click CSV/Excel import & export
+            - generic [ref=e161]:
+              - generic [ref=e162]: Batch Attendance & Notices
+              - generic [ref=e167]:
+                - generic [ref=e168]: Legacy ERP
+                - text: Requires costly third-party SMS/WhatsApp gateway APIs
+              - generic [ref=e172]:
+                - generic [ref=e173]: EduSmart Pro
+                - text: Built-in 1-click batch attendance & digital parent updates
+            - generic [ref=e175]:
+              - generic [ref=e176]: App Experience
+              - generic [ref=e181]:
+                - generic [ref=e182]: Legacy ERP
+                - text: Heavy, sluggish desktop software from the 2010s
+              - generic [ref=e186]:
+                - generic [ref=e187]: EduSmart Pro
+                - text: Ultra-fast modern Web & Mobile PWA for Admin, Students & Parents
+      - region "Engineered for Indian Coaching Centers & Schools" [ref=e188]:
+        - generic [ref=e189]:
+          - generic [ref=e190]:
+            - generic [ref=e191]: Built For Institutes
+            - heading "Engineered for Indian Coaching Centers & Schools" [level=2] [ref=e192]
+          - generic [ref=e193]:
+            - generic [ref=e194]:
+              - paragraph [ref=e207]: “Eliminate manual paperwork with automated attendance tracking, instant digital fee receipts, and structured batch organization in one place.”
+              - generic [ref=e208]:
+                - heading "Streamlined Administration" [level=3] [ref=e209]
+                - paragraph [ref=e210]: Core Institute Advantage
+            - generic [ref=e211]:
+              - paragraph [ref=e224]: “Import your existing student lists from Excel/CSV in minutes and export your complete records anytime with zero vendor lock-in.”
+              - generic [ref=e225]:
+                - heading "Zero Lock-In & Easy Migration" [level=3] [ref=e226]
+                - paragraph [ref=e227]: Full Data Ownership
+            - generic [ref=e228]:
+              - paragraph [ref=e241]: “Built specifically for Indian coaching centers and schools with straightforward monthly pricing, 7-day free trial, and no hidden contracts.”
+              - generic [ref=e242]:
+                - heading "Affordable & Transparent" [level=3] [ref=e243]
+                - paragraph [ref=e244]: Flexible Monthly Plans
+            - generic [ref=e245]:
+              - paragraph [ref=e258]: “Keep parents informed with 1-click WhatsApp alerts, digital fee receipts, homework updates, and dedicated mobile access.”
+              - generic [ref=e259]:
+                - heading "Seamless Parent Communication" [level=3] [ref=e260]
+                - paragraph [ref=e261]: Student & Parent Portals
+          - generic [ref=e262]:
+            - button "Go to review 1" [ref=e263]
+            - button "Go to review 2" [ref=e264]
+            - button "Go to review 3" [ref=e265]
+            - button "Go to review 4" [ref=e266]
+      - region "Frequently Asked Questions" [ref=e267]:
+        - generic [ref=e268]:
+          - generic [ref=e269]:
+            - generic [ref=e270]: Got Questions?
+            - heading "Frequently Asked Questions" [level=2] [ref=e271]
+          - generic [ref=e272]:
+            - generic [ref=e273]:
+              - heading "What makes EduSmart Pro better than other School & Coaching ERP software?" [level=3] [ref=e274]
+              - paragraph [ref=e279]: EduSmart Pro delivers an enterprise-grade ERP without the enterprise price tag or vendor lock-in. You get full student management, 1-click batch attendance, digital fee receipts, homework, notices, and timetable management. Plus, our flexible monthly plans start at just ₹299/month with zero setup fees.
+            - generic [ref=e280]:
+              - heading "How does the 7-day free trial work? Are there any hidden charges?" [level=3] [ref=e281]
+              - paragraph [ref=e286]: Our 7-day trial gives you 100% access to all core features with zero hidden charges. No credit card is required to register. You can test it with your actual batches and cancel anytime without paying a single rupee.
+            - generic [ref=e287]:
+              - heading "Can I easily import my existing students from Excel or CSV?" [level=3] [ref=e288]
+              - paragraph [ref=e293]: Yes! You can import your entire student list from Excel/CSV in seconds. We also offer free one-on-one migration assistance over WhatsApp (+91 7388739691) to help you switch smoothly from your old software.
+            - generic [ref=e294]:
+              - heading "How is EduSmart Pro designed specifically for Indian institutes?" [level=3] [ref=e295]
+              - paragraph [ref=e300]: EduSmart Pro is built specifically for Indian coaching centers, tuition classes, and schools. It provides localized workflows like 1-click WhatsApp attendance, instant fee receipts, and simple CSV/Excel import to give institutes world-class digital tools without high enterprise costs.
+            - generic [ref=e301]:
+              - heading "How do I get customer support if I have a question?" [level=3] [ref=e302]
+              - paragraph [ref=e307]: We offer dedicated phone and WhatsApp support directly from our core team at +91 7388739691 and email support at shanibrooo@gmail.com.
+          - generic [ref=e308]:
+            - button "Go to FAQ 1" [ref=e309]
+            - button "Go to FAQ 2" [ref=e310]
+            - button "Go to FAQ 3" [ref=e311]
+            - button "Go to FAQ 4" [ref=e312]
+            - button "Go to FAQ 5" [ref=e313]
+      - generic [ref=e315]:
+        - heading "Digitally Empower Your Institute with EduSmart Pro" [level=2] [ref=e318]
+        - paragraph [ref=e319]: Designed for ambitious Indian educators upgrading their institute management. 7 days full free trial, no hidden charges, cancel subscription anytime.
+        - generic [ref=e320]:
+          - link "Start Your 7-Day Free Trial" [ref=e321] [cursor=pointer]:
+            - /url: /register
+          - 'link "WhatsApp: +91 73887-39691" [ref=e322] [cursor=pointer]':
+            - /url: https://wa.me/917388739691?text=Hello%20Shah,%20I%20want%20support%20for%20EduSmart%20Pro%20ERP
+    - contentinfo "Site Footer" [ref=e325]:
+      - generic [ref=e326]:
+        - generic [ref=e327]:
+          - heading "EduSmart Pro" [level=3] [ref=e332]
+          - paragraph [ref=e333]: "India's #1 School & Coaching Management App and ERP Software. 7 days free trial, zero hidden charges, cancel subscription anytime, and easy CSV/Excel data import & export."
+          - generic [ref=e334]:
+            - generic [ref=e335]:
+              - generic [ref=e336]: "Legal Entity:"
+              - generic [ref=e337]: SHAHNAWAZ ALI
+            - link "7388739691" [ref=e341] [cursor=pointer]:
+              - /url: tel:7388739691
+            - link "shahnawaz.23120@gmail.com" [ref=e346] [cursor=pointer]:
+              - /url: mailto:shahnawaz.23120@gmail.com
+        - generic [ref=e347]:
+          - heading "Product & Plans" [level=4] [ref=e348]
+          - list [ref=e349]:
+            - listitem [ref=e350]:
+              - link "Institute Login" [ref=e351] [cursor=pointer]:
+                - /url: /login
+            - listitem [ref=e352]:
+              - link "Register (7-Day Trial)" [ref=e353] [cursor=pointer]:
+                - /url: /register
+            - listitem [ref=e354]:
+              - link "Pricing (From ₹299/mo)" [ref=e355] [cursor=pointer]:
+                - /url: /pricing
+            - listitem [ref=e356]:
+              - link "Contact Us" [ref=e357] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e358]:
+          - heading "Legal & Trust" [level=4] [ref=e359]
+          - list [ref=e360]:
+            - listitem [ref=e361]:
+              - link "Privacy Policy" [ref=e362] [cursor=pointer]:
+                - /url: /legal/privacy
+            - listitem [ref=e363]:
+              - link "Terms & Conditions" [ref=e364] [cursor=pointer]:
+                - /url: /legal/term
+            - listitem [ref=e365]:
+              - link "Refunds & Cancellations" [ref=e366] [cursor=pointer]:
+                - /url: /legal/refund
+            - listitem [ref=e367]:
+              - link "Contact Us" [ref=e368] [cursor=pointer]:
+                - /url: /contact
+      - generic [ref=e369]:
+        - generic [ref=e370]:
+          - generic [ref=e371]: © 2026 EduSmart Pro ERP. All rights reserved.
+          - generic [ref=e372]: Operated by SHAHNAWAZ ALI
+        - generic [ref=e373]:
+          - link "shahnawaz.23120@gmail.com" [ref=e374] [cursor=pointer]:
+            - /url: mailto:shahnawaz.23120@gmail.com
+          - generic [ref=e379]: •
+          - link "7388739691" [ref=e380] [cursor=pointer]:
+            - /url: tel:7388739691
+  - button "Open Next.js Dev Tools" [ref=e389] [cursor=pointer]

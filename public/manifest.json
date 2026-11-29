@@ -63,19 +63,88 @@
   "category": "education , tools , management , coaching",
   "screenshots": [
     {
-      "src": "/icons/image1.png",
-      "sizes": "1080x1920",
-      "type": "image/png"
+      "src": "/screenshots/admin-dashboard.png",
+      "sizes": "1917x877",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Dashboard Overview"
     },
     {
-      "src": "/icons/image2.png",
-      "sizes": "1080x1920",
-      "type": "image/png"
+      "src": "/screenshots/admin-attendance.png",
+      "sizes": "1917x896",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Attendance Management"
     },
     {
-      "src": "/icons/image3.png",
-      "sizes": "1080x1920",
-      "type": "image/png"
+      "src": "/screenshots/admin-fees.png",
+      "sizes": "1917x916",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Fee Records"
+    },
+    {
+      "src": "/screenshots/admin-homework.png",
+      "sizes": "1917x910",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Homework Management"
+    },
+    {
+      "src": "/screenshots/admin-notices.png",
+      "sizes": "1917x910",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Notice Sender"
+    },
+    {
+      "src": "/screenshots/admin-timetable.png",
+      "sizes": "1917x902",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Admin Class Timetable"
+    },
+    {
+      "src": "/screenshots/student-dashboard.png",
+      "sizes": "1917x910",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Dashboard"
+    },
+    {
+      "src": "/screenshots/student-attendance.png",
+      "sizes": "1917x905",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Attendance Tracker"
+    },
+    {
+      "src": "/screenshots/student-fees.png",
+      "sizes": "1917x906",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Fee Status"
+    },
+    {
+      "src": "/screenshots/student-homework.png",
+      "sizes": "1917x912",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Homework & Assignments"
+    },
+    {
+      "src": "/screenshots/student-notifications.png",
+      "sizes": "1915x913",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Realtime Notifications"
+    },
+    {
+      "src": "/screenshots/student-timetable.png",
+      "sizes": "1917x907",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Student Timetable & Schedule"
     }
   ]
 }

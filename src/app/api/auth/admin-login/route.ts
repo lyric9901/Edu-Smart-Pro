@@ -36,11 +36,16 @@ export async function POST(request: Request) {
 
     const supabaseAdmin = getSupabaseAdmin();
 
-    const { data: admin, error } = await supabaseAdmin
+    let adminQuery = supabaseAdmin
       .from("admins")
       .select("id, username, password, institution_id, role")
-      .ilike("username", cleanUsername)
-      .maybeSingle();
+      .ilike("username", cleanUsername);
+
+    if (cleanInst) {
+      adminQuery = adminQuery.eq("institution_id", cleanInst);
+    }
+
+    const { data: admin, error } = await adminQuery.maybeSingle();
 
     if (error || !admin) {
       return NextResponse.json(
