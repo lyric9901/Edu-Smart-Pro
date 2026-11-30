@@ -6,17 +6,18 @@ import { subscribeToBatches, createAssignment as dbCreateAssignment, deleteAssig
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   BookOpen, Plus, Trash2, CheckCircle, X, LayoutGrid, 
-  Calendar, Clock, ChevronRight, AlertCircle, ChevronDown, Search
+  Calendar, Clock, AlertCircle, ChevronDown, Search
 } from "lucide-react";
 
 const emptySubscribe = () => () => {};
 
-const Toast = ({ message, type, onClose }) => (
+const Toast = ({ message, type, onClose }: { message: string; type?: string; onClose?: () => void }) => (
   <motion.div 
     initial={{ opacity: 0, y: 50, scale: 0.9 }} 
     animate={{ opacity: 1, y: 0, scale: 1 }} 
     exit={{ opacity: 0, scale: 0.9 }}
-    className={`fixed bottom-6 right-6 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-[100] border backdrop-blur-md ${
+    onClick={onClose}
+    className={`cursor-pointer fixed bottom-6 right-6 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-[100] border backdrop-blur-md ${
       type === "error" 
       ? "bg-red-900/90 text-red-100 border-red-800" 
       : "bg-zinc-900/90 text-white border-zinc-800"
@@ -87,7 +88,7 @@ export default function HomeworkDashboard() {
         });
         setNewAssignment({ title: "", description: "" });
         showToast("Homework assigned successfully!");
-    } catch (err) {
+    } catch {
         showToast("Failed to assign homework", "error");
     }
   };
@@ -99,7 +100,7 @@ export default function HomeworkDashboard() {
     try {
         await dbDeleteAssignment(user.institutionCode, assignmentId);
         showToast("Homework removed");
-    } catch (err) {
+    } catch {
         showToast("Failed to delete homework", "error");
     }
   };

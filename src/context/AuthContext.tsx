@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (studentId) {
           initPushNotifications(studentId, student.institutionCode).catch(() => {});
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

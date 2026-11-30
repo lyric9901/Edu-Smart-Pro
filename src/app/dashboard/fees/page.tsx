@@ -10,8 +10,6 @@ import {
     CheckCircle2,
     Clock,
     Search,
-    Users,
-    Percent,
     X,
     ChevronLeft,
     ChevronRight,
@@ -208,7 +206,7 @@ export default function FeesPage() {
 
         const updatedBatch = { ...selectedBatch };
         const updatedStudents = updatedBatch.students.map((student: any) => {
-            const fees = { ...(student.fees || {}) };
+            const fees = { ...student.fees };
             if (!fees[year]) fees[year] = {};
             fees[year][selectedMonthKey] = "paid";
             return {

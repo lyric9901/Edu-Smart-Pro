@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { Download, Smartphone } from 'lucide-react';
@@ -8,7 +8,7 @@ import { Download, Smartphone } from 'lucide-react';
 export default function PWAManager() {
   const router = useRouter();
   const pathname = usePathname();
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const deferredPromptRef = useRef<any>(null);
 
   useEffect(() => {
     // -------------------------------------------------------------
@@ -24,9 +24,9 @@ export default function PWAManager() {
     // -------------------------------------------------------------
     // 2. INTERCEPT INSTALL PROMPT (Using React Hot Toast)
     // -------------------------------------------------------------
-    const handleBeforeInstallPrompt = (e) => {
+    const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      deferredPromptRef.current = e;
       
       const hasDismissed = sessionStorage.getItem('installPromptDismissed');
       if (!hasDismissed) {
@@ -48,10 +48,11 @@ export default function PWAManager() {
               <button
                 onClick={async () => {
                   toast.dismiss(t.id);
-                  if (e) {
-                      e.prompt();
-                      const { outcome } = await e.userChoice;
-                      if (outcome === 'accepted') setDeferredPrompt(null);
+                  const promptEvent = deferredPromptRef.current || e;
+                  if (promptEvent) {
+                      promptEvent.prompt();
+                      const { outcome } = await promptEvent.userChoice;
+                      if (outcome === 'accepted') deferredPromptRef.current = null;
                   }
                 }}
                 className="bg-blue-600 text-white rounded-lg px-3 py-1.5 text-xs font-bold hover:bg-blue-700 transition flex items-center justify-center gap-1"
@@ -74,7 +75,7 @@ export default function PWAManager() {
     };
 
     const handleAppInstalled = () => {
-      setDeferredPrompt(null);
+      deferredPromptRef.current = null;
       toast.dismiss('pwa-install');
       console.log('PWA installed successfully');
     };

@@ -1,0 +1,7 @@
+{
+  "ignorePatterns": [
+    ".next/",
+    "node_modules/",
+    "public/firebase-messaging-sw.js"
+  ]
+}

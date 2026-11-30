@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getInstitution, getBranches, getBatches } from "@/lib/supabaseDb";
+import { getInstitution, getBranches } from "@/lib/supabaseDb";
 import { Lock, User, School, Loader2, GraduationCap, ShieldCheck, Building2, ChevronRight, ArrowLeft, MapPin } from "lucide-react";
 
 function LoginPortal() {

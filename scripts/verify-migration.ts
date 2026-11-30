@@ -47,12 +47,12 @@ function initFirestore() {
 }
 
 function initSupabase() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://khumgdlihnphdfwpodpa.supabase.co";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const supabaseKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    "sb_publishable_3DqdNjHjEdl3f_D2Xd_gsg_UM4YosKG";
+    "";
 
   return createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -69,7 +69,7 @@ async function verify() {
 
   // 1. Audit Institutions & Batches
   const firestoreInstitutions = await firestore.collection("institutions").get();
-  const { count: supabaseInstitutionsCount, error: instCountErr } = await supabase
+  const { count: supabaseInstitutionsCount } = await supabase
     .from("institutions")
     .select("*", { count: "exact", head: true });
 
@@ -155,7 +155,6 @@ async function verify() {
     adminsCountRes,
     usersCountRes,
     noticesCountRes,
-    notificationsCountRes,
   ] = await Promise.all([
     supabase.from("branches").select("*", { count: "exact", head: true }),
     supabase.from("batches").select("*", { count: "exact", head: true }),
@@ -170,7 +169,6 @@ async function verify() {
     supabase.from("admins").select("*", { count: "exact", head: true }),
     supabase.from("users").select("*", { count: "exact", head: true }),
     supabase.from("notices").select("*", { count: "exact", head: true }),
-    supabase.from("notifications").select("*", { count: "exact", head: true }),
   ]);
 
   const auditTable = [

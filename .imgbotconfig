@@ -1,0 +1,7 @@
+{
+  "aggressiveCompression": "true",
+  "ignoredFiles": [
+    "public/icons/icon-*.png",
+    "public/apple-touch-icon.png"
+  ]
+}

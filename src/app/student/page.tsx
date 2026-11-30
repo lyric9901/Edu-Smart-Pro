@@ -8,12 +8,10 @@ import { useAuth } from "@/context/AuthContext";
 import { 
     getInstitution, 
     getBatches, 
-    subscribeToBatches, 
     subscribeToStudentData,
     subscribeToNotices, 
     subscribeToUser, 
-    dismissNotices, 
-    updateStudentProfile 
+    dismissNotices 
 } from "@/lib/supabaseDb"; 
 import { motion, AnimatePresence } from "framer-motion";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -32,15 +30,6 @@ const childSchema = z.object({
     phone: z.string().min(1, "Contact detail is required"), 
 });
 
-const passwordSchema = z.object({
-    current: z.string().min(1, "Current password is required"),
-    new: z.string().min(6, "New password must be at least 6 characters"),
-    confirm: z.string()
-}).refine((data) => data.new === data.confirm, {
-    message: "New passwords do not match",
-    path: ["confirm"], 
-});
-
 const Skeleton = ({ className }) => (
     <div className={`animate-pulse bg-slate-200/75 dark:bg-white/10 backdrop-blur-md rounded-2xl ${className}`} />
 );
@@ -56,19 +45,12 @@ function getTimestamp(val: any) {
 // Use framer-motion's predefined easing names with `as const` for proper type narrowing
 const springConfig = { duration: 0.18, ease: "easeOut" } as const;
 const fastSpringConfig = { duration: 0.15, ease: "easeOut" } as const;
-const modalSpring = { duration: 0.18, ease: "easeOut" } as const;
 
 const pageVariants = {
     hidden: { opacity: 0, y: 8 },
     visible: { opacity: 1, y: 0, transition: springConfig },
     exit: { opacity: 0, y: -6, transition: { duration: 0.12, ease: "easeIn" } }
 } as const;
-
-const viewVariants = {
-    hidden: (direction: any) => ({ opacity: 0, x: direction === 'right' ? 14 : -14 }),
-    visible: { opacity: 1, x: 0, transition: fastSpringConfig },
-    exit: (direction: any) => ({ opacity: 0, x: direction === 'right' ? -14 : 14, transition: { duration: 0.12 } })
-};
 
 const emptySubscribe = () => () => {};
 
@@ -105,7 +87,6 @@ function StudentContent() {
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
     const [settingsView, setSettingsView] = useState("main");
-    const [settingsDirection, setSettingsDirection] = useState('right');
     const [showAddModal, setShowAddModal] = useState(false);
 
     const [addForm, setAddForm] = useState({ name: "", phone: "" });
@@ -205,7 +186,7 @@ function StudentContent() {
                         const newStudents = [...prev];
                         const target = newStudents[activeStudentIndex];
                         if (target) {
-                            const updatedAttendance = { ...(target.attendance || {}) };
+                            const updatedAttendance = { ...target.attendance };
                             if (status === "not-marked") {
                                 delete updatedAttendance[date];
                             } else {
@@ -417,8 +398,7 @@ function StudentContent() {
         setShowProfileModal(false);
     };
 
-    const navigateSettings = (view) => {
-        setSettingsDirection(view === 'password' ? 'right' : 'left');
+    const navigateSettings = (view: any) => {
         setSettingsView(view);
     };
 

@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ShieldCheck, HeartHandshake, Phone, Mail, FileSpreadsheet } from "lucide-react";
+import { ArrowLeft, ShieldCheck, HeartHandshake, Phone, Mail } from "lucide-react";
 import Link from "next/link";
 
 export default function PrivacyPolicy() {

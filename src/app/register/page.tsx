@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
-import { createInstitution, createAdmin, createBranch } from "@/lib/supabaseDb";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { 
   Building2, User, Phone, Lock, CheckCircle2, Copy, 
-  TrendingUp, ShieldCheck, Clock, IndianRupee, Star, ChevronRight, FileText, LockKeyhole, Plus, MapPin, X
+  ShieldCheck, Clock, IndianRupee, Plus, MapPin, X
 } from "lucide-react";
 
 const fadeInUp = {

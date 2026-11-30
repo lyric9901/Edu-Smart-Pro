@@ -1,5 +1,6 @@
 import withPWAInit from "@ducanh2912/next-pwa";
 import { withBotId } from "botid/next/config";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const withPWA = withPWAInit({
   dest: "public",
@@ -48,4 +49,10 @@ const nextConfig = {
   },
 };
 
-export default withBotId(withPWA(nextConfig));
+export default withSentryConfig(withBotId(withPWA(nextConfig)), {
+  org: process.env.SENTRY_ORG || "shani-studio",
+  project: process.env.SENTRY_PROJECT || "edusmartpro",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+});

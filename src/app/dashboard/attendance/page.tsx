@@ -5,7 +5,6 @@ import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "reac
 import { useAuth } from "@/context/AuthContext";
 import { subscribeToBatches, recordAttendance, recordBulkAttendance, removeDirectAttendanceAlert } from "@/lib/supabaseDb";
 import { motion, AnimatePresence } from "framer-motion";
-import toast from "react-hot-toast";
 
 import {
     Calendar,
@@ -17,9 +16,6 @@ import {
     ChevronLeft,
     ChevronRight,
     Search,
-    UserCheck,
-    UserX,
-    Percent,
 } from "lucide-react";
 
 const Skeleton = ({ className }: { className?: string }) => (
@@ -120,7 +116,7 @@ export default function AttendancePage() {
                     const overrideKey = `${b.id}__${s.id}__${selectedDate}`;
                     const override = pendingOverridesRef.current.get(overrideKey);
                     if (override && (now - override.timestamp < 3500)) {
-                        const nextAtt = { ...(s.attendance || {}) };
+                        const nextAtt = { ...s.attendance };
                         if (override.status === "not-marked") {
                             delete nextAtt[selectedDate];
                         } else {
@@ -201,7 +197,7 @@ export default function AttendancePage() {
         // Immutable update of students array and selectedBatch for instant zero-refresh re-render
         const updatedStudents = selectedBatch.students.map((s: any) => {
             if (String(s.id) !== String(student.id)) return s;
-            const nextAttendance = { ...(s.attendance || {}) };
+            const nextAttendance = { ...s.attendance };
             if (newStatus === "not-marked") {
                 delete nextAttendance[selectedDate];
             } else {
@@ -300,7 +296,7 @@ export default function AttendancePage() {
         });
 
         const updatedStudents = selectedBatch.students.map((student: any) => {
-            const nextAttendance = { ...(student.attendance || {}) };
+            const nextAttendance = { ...student.attendance };
             if (status === "not-marked") {
                 delete nextAttendance[selectedDate];
             } else {

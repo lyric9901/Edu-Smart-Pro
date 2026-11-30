@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { 
   subscribeToBatches, 
@@ -21,7 +21,7 @@ import {
 import { 
   Plus, UserPlus, Users, Trash2, TrendingUp, X, Copy, 
   CheckCircle, PieChart, Sparkles, LayoutGrid, Search, ChevronRight,
-  ArrowLeft, Share2, Download, LogOut, FileDown,
+  ArrowLeft, Share2, Download, FileDown,
   Award, AlertTriangle, Activity, Edit, CheckSquare, IndianRupee, Bell
 } from "lucide-react";
 
@@ -30,7 +30,8 @@ const Toast = ({ message, type, onClose }) => (
     initial={{ opacity: 0, y: 50, scale: 0.9 }} 
     animate={{ opacity: 1, y: 0, scale: 1 }} 
     exit={{ opacity: 0, scale: 0.9 }}
-    className={`fixed top-6 md:bottom-6 md:top-auto right-6 md:right-6 left-6 md:left-auto px-6 py-4 rounded-2xl shadow-2xl flex items-center justify-center gap-3 z-[150] border backdrop-blur-md ${
+    onClick={onClose}
+    className={`cursor-pointer fixed top-6 md:bottom-6 md:top-auto right-6 md:right-6 left-6 md:left-auto px-6 py-4 rounded-2xl shadow-2xl flex items-center justify-center gap-3 z-[150] border backdrop-blur-md ${
       type === "error" 
       ? "bg-red-900/90 text-red-100 border-red-800" 
       : "bg-zinc-900/90 text-white border-zinc-800"
@@ -132,7 +133,7 @@ export default function AdminDashboard() {
       await dbCreateBatch(user.institutionCode, id, newBatchName.trim());
       setNewBatchName("");
       showToast("New batch created!");
-    } catch (err) {
+    } catch {
       showToast("Failed to create batch", "error");
     }
   };
@@ -145,7 +146,7 @@ export default function AdminDashboard() {
         });
         showToast("Batch renamed successfully!");
         setIsEditingBatch(false);
-    } catch (err) {
+    } catch {
         showToast("Failed to rename batch", "error");
     }
   };
@@ -158,7 +159,7 @@ export default function AdminDashboard() {
         await dbDeleteBatch(user.institutionCode, selectedBatch.id);
         setSelectedBatch(null);
         showToast("Batch deleted successfully!");
-    } catch (err) {
+    } catch {
         showToast("Failed to delete batch", "error");
     }
   };
@@ -176,15 +177,9 @@ export default function AdminDashboard() {
       });
       setNewStudent({ name: "", phone: "" });
       showToast("Student added successfully");
-    } catch (err) {
+    } catch {
       showToast("Failed to add student", "error");
     }
-  };
-
-  const calculateAverage = (history) => {
-    if (!history || history.length === 0) return 0;
-    const total = history.reduce((acc, curr) => acc + Number(curr.score), 0);
-    return Math.round(total / history.length);
   };
 
   const saveTestScore = async () => {
@@ -198,7 +193,7 @@ export default function AdminDashboard() {
       });
       setNewTest({ name: "", score: "" });
       showToast("Test score added!");
-    } catch (err) {
+    } catch {
       showToast("Failed to add test score", "error");
     }
   };
@@ -210,7 +205,7 @@ export default function AdminDashboard() {
     try {
         await deleteExamScore(user.institutionCode, testId);
         showToast("Test record deleted successfully!");
-    } catch (error) {
+    } catch {
         showToast("Error deleting test", "error");
     }
   };
@@ -225,7 +220,7 @@ export default function AdminDashboard() {
         });
         setEditTestModal(null);
         showToast("Test record updated!");
-    } catch (error) {
+    } catch {
         showToast("Error updating test", "error");
     }
   };
@@ -266,7 +261,7 @@ export default function AdminDashboard() {
     try {
       await dbRemoveStudent(user.institutionCode, selectedBatch.id, studentId);
       showToast("Student removed");
-    } catch (err) {
+    } catch {
       showToast("Failed to remove student", "error");
     }
   };

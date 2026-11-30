@@ -18,7 +18,6 @@ import {
   MessageCircleQuestion,
   Settings as SettingsIcon,
   User,
-  Users,
   Shield,
   ChevronRight,
 } from "lucide-react";

@@ -2,13 +2,14 @@
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js');
 
+const swParams = new URL(self.location.href).searchParams;
 const firebaseConfig = {
-  apiKey: "AIzaSyA3NvkpyNYJhHELx6nVparn5I-pcTeeOsE",
-  authDomain: "tutionmanagement-1.firebaseapp.com",
-  projectId: "tutionmanagement-1",
-  storageBucket: "tutionmanagement-1.firebasestorage.app",
-  messagingSenderId: "329592120597",
-  appId: "1:329592120597:web:a54c5c0ea72a8ef5d9751c"
+  apiKey: swParams.get('apiKey') || '',
+  authDomain: swParams.get('authDomain') || '',
+  projectId: swParams.get('projectId') || '',
+  storageBucket: swParams.get('storageBucket') || '',
+  messagingSenderId: swParams.get('messagingSenderId') || '',
+  appId: swParams.get('appId') || ''
 };
 
 self.addEventListener('install', (event) => {
@@ -28,7 +29,7 @@ self.addEventListener('activate', (event) => {
 });
 
 try {
-  if (!firebase.apps.length) {
+  if (!firebase.apps.length && firebaseConfig.apiKey) {
     firebase.initializeApp(firebaseConfig);
   }
   const messaging = firebase.messaging();

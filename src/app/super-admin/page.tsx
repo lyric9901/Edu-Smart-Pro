@@ -2,7 +2,7 @@
 export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useMemo } from "react";
-import { ShieldAlert, Trash2, Key, Search, RefreshCw, LogOut, ArrowLeft, Edit, X, Save } from "lucide-react";
+import { ShieldAlert, Trash2, Key, Search, Edit, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -88,7 +88,7 @@ export default function SuperAdmin() {
     if (!schools || Object.keys(schools).length === 0) return [];
     const list = Object.entries(schools).map(([id, val]: [string, any]) => {
       // Find admin matching this institution code (case-insensitive)
-      const adminEntry = Object.entries(admins || {}).find(([_, v]: [string, any]) => 
+      const adminEntry = Object.entries(admins || {}).find(([, v]: [string, any]) => 
         (v.institutionCode || "").trim().toUpperCase() === id.trim().toUpperCase()
       );
       return {

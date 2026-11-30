@@ -3,7 +3,7 @@ import { useState, useEffect, useSyncExternalStore } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { subscribeToBatches, saveBatchTiming, saveTimetable } from "@/lib/supabaseDb";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Save, X, Edit2, Calendar, Plus, Trash2, BookOpen } from "lucide-react";
+import { Clock, Save, X, Edit2, Calendar, Plus, Trash2 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import toast from "react-hot-toast";
 
