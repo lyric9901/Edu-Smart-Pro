@@ -287,7 +287,7 @@ export default function LandingPage() {
     },
     {
       q: "How do I get customer support if I have a question?",
-      a: "We offer dedicated phone and WhatsApp support directly from our core team at +91 7388739691 and email support at shanibrooo@gmail.com."
+      a: "We offer dedicated phone and WhatsApp support directly from our core team at +91 7388739691 and email support at support@edusmartpro.in."
     }
   ];
 
@@ -1073,10 +1073,10 @@ export default function LandingPage() {
               <div className="flex items-center gap-2">
                 <Mail size={13} className="text-slate-400 shrink-0" />
                 <a
-                  href="mailto:shahnawaz.23120@gmail.com"
+                  href="mailto:support@edusmartpro.in"
                   className="text-blue-600 dark:text-blue-400 font-bold hover:underline"
                 >
-                  shahnawaz.23120@gmail.com
+                  support@edusmartpro.in
                 </a>
               </div>
             </div>
@@ -1171,11 +1171,11 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs">
             <a
-              href="mailto:shahnawaz.23120@gmail.com"
+              href="mailto:support@edusmartpro.in"
               className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
             >
               <Mail size={12} className="text-slate-400 shrink-0" />
-              <span>shahnawaz.23120@gmail.com</span>
+              <span>support@edusmartpro.in</span>
             </a>
             <span className="text-slate-300 dark:text-slate-700">•</span>
             <a
@@ -1267,7 +1267,7 @@ export default function LandingPage() {
                   </a>
 
                   <a
-                    href="mailto:shahnawaz.23120@gmail.com"
+                    href="mailto:support@edusmartpro.in"
                     className="w-full p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 flex items-center justify-between group hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
                   >
                     <div className="flex items-center gap-3">
@@ -1279,7 +1279,7 @@ export default function LandingPage() {
                           Email Us
                         </p>
                         <p className="text-xs text-blue-700 dark:text-blue-400 font-mono font-semibold">
-                          shahnawaz.23120@gmail.com
+                          support@edusmartpro.in
                         </p>
                       </div>
                     </div>
