@@ -10,8 +10,11 @@ import {
   removeStudentFromBatch as dbRemoveStudent, 
   saveExamScore, 
   deleteExamScore, 
-  updateExamScore 
-} from "@/lib/supabaseDb"; 
+  updateExamScore,
+  saveBatchTiming
+} from "@/lib/supabaseDb";
+import AdminTimetableEditor from "@/components/AdminTimetableEditor";
+import { formatTimeSlot, isValidTimeRange } from "@/lib/timetableUtils"; 
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react"; 
 import Link from "next/link";
@@ -22,7 +25,8 @@ import {
   Plus, UserPlus, Users, Trash2, TrendingUp, X, Copy, 
   CheckCircle, PieChart, Sparkles, LayoutGrid, Search, ChevronRight,
   ArrowLeft, Share2, Download, FileDown,
-  Award, AlertTriangle, Activity, Edit, CheckSquare, IndianRupee, Bell
+  Award, AlertTriangle, Activity, Edit, CheckSquare, IndianRupee, Bell,
+  Calendar, Clock, Save
 } from "lucide-react";
 
 const Toast = ({ message, type, onClose }) => (
@@ -77,9 +81,13 @@ export default function AdminDashboard() {
 
   const [isEditingBatch, setIsEditingBatch] = useState(false);
   const [editBatchName, setEditBatchName] = useState("");
+  const [isEditingTiming, setIsEditingTiming] = useState(false);
+  const [savingTiming, setSavingTiming] = useState(false);
+  const [timingForm, setTimingForm] = useState({ start: "", end: "" });
 
   useEffect(() => {
     setIsEditingBatch(false);
+    setIsEditingTiming(false);
   }, [selectedBatch?.id]);
 
   const showToast = (msg, type = "success") => {
@@ -135,6 +143,31 @@ export default function AdminDashboard() {
       showToast("New batch created!");
     } catch {
       showToast("Failed to create batch", "error");
+    }
+  };
+
+  const handleSaveBatchTiming = async () => {
+    if (savingTiming || !user?.institutionCode || !selectedBatch) return;
+    if (!timingForm.start || !timingForm.end) {
+      showToast("Please select both start and end times.", "error");
+      return;
+    }
+    if (!isValidTimeRange(timingForm.start, timingForm.end)) {
+      showToast("End time must be after start time.", "error");
+      return;
+    }
+    setSavingTiming(true);
+    try {
+      await saveBatchTiming(user.institutionCode, selectedBatch.id, {
+        start: timingForm.start,
+        end: timingForm.end,
+      });
+      setIsEditingTiming(false);
+      showToast("Batch timing updated!");
+    } catch {
+      showToast("Failed to update timing", "error");
+    } finally {
+      setSavingTiming(false);
     }
   };
 
@@ -636,7 +669,8 @@ export default function AdminDashboard() {
                 <div className="flex gap-2 mb-8 overflow-x-auto pb-2 custom-scrollbar no-scrollbar items-center">
                   {[
                       { id: "students", label: "Students List", icon: <Users size={18}/> },
-                      { id: "analytics", label: "Batch Analytics", icon: <Activity size={18}/> }
+                      { id: "analytics", label: "Batch Analytics", icon: <Activity size={18}/> },
+                      { id: "schedule", label: "Class Schedule", icon: <Calendar size={18}/> }
                   ].map(tab => (
                       <button 
                           key={tab.id}
@@ -833,6 +867,83 @@ export default function AdminDashboard() {
                                     </ul>
                                 </div>
                             </div>
+                        </div>
+                    </motion.div>
+                )}
+
+                {batchTab === "schedule" && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="space-y-6">
+                        <div className="bg-slate-50 dark:bg-zinc-950/80 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5">
+                                <div className="w-11 h-11 rounded-2xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                                    <Clock size={20} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Class Schedule Timing</h3>
+                                    {!isEditingTiming && (
+                                        <p className="text-xs md:text-sm font-semibold text-slate-600 dark:text-zinc-300 tabular-nums mt-0.5">
+                                            {formatTimeSlot(selectedBatch.timing?.start)} - {formatTimeSlot(selectedBatch.timing?.end)}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {isEditingTiming ? (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="time"
+                                        value={timingForm.start}
+                                        onChange={e => setTimingForm({ ...timingForm, start: e.target.value })}
+                                        className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-purple-500"
+                                    />
+                                    <span className="text-xs text-slate-400">to</span>
+                                    <input
+                                        type="time"
+                                        value={timingForm.end}
+                                        onChange={e => setTimingForm({ ...timingForm, end: e.target.value })}
+                                        className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-purple-500"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={handleSaveBatchTiming}
+                                        disabled={savingTiming}
+                                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white flex items-center gap-1 transition-colors"
+                                    >
+                                        <Save size={13} /> {savingTiming ? "Saving..." : "Save"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsEditingTiming(false)}
+                                        className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setTimingForm({
+                                            start: selectedBatch.timing?.start || "",
+                                            end: selectedBatch.timing?.end || "",
+                                        });
+                                        setIsEditingTiming(true);
+                                    }}
+                                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:border-purple-400 dark:hover:border-purple-500/40 transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+                                >
+                                    <Edit size={14} /> Edit Timing
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="bg-white dark:bg-zinc-900/90 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800">
+                            <AdminTimetableEditor
+                                key={selectedBatch.id}
+                                batch={selectedBatch}
+                                institutionCode={user?.institutionCode || ""}
+                                onSaved={() => showToast("Weekly timetable saved successfully!")}
+                                onError={(msg) => showToast(msg, "error")}
+                            />
                         </div>
                     </motion.div>
                 )}

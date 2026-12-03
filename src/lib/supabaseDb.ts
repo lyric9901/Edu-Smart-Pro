@@ -1,6 +1,14 @@
 // src/lib/supabaseDb.ts
 import { supabase } from "./supabase";
 import { hashPassword } from "./security";
+import {
+  NO_CLASS_SUBJECT_MARKER,
+  mapTimetableRow,
+  normalizeDay,
+  type DBTimeSlot,
+} from "./timetableUtils";
+
+export { NO_CLASS_SUBJECT_MARKER, mapTimetableRow, type DBTimeSlot };
 
 export interface DBInstitution {
   id: string;
@@ -24,16 +32,6 @@ export interface DBAdmin {
   password: string;
   institutionCode: string;
   role: string;
-}
-
-export interface DBTimeSlot {
-  id: string;
-  day: string;
-  subject: string;
-  startTime: string;
-  endTime: string;
-  room?: string;
-  teacher?: string;
 }
 
 export interface DBAssignment {
@@ -401,15 +399,7 @@ export async function getBatches(institutionCode: string, branchId?: string): Pr
   const timetableMap = new Map<string, DBTimeSlot[]>();
   (timetableRes.data || []).forEach((ts) => {
     if (!timetableMap.has(ts.batch_id)) timetableMap.set(ts.batch_id, []);
-    timetableMap.get(ts.batch_id)!.push({
-      id: ts.id,
-      day: ts.day,
-      subject: ts.subject,
-      startTime: ts.start_time,
-      endTime: ts.end_time,
-      room: ts.room || "",
-      teacher: ts.teacher || "",
-    });
+    timetableMap.get(ts.batch_id)!.push(mapTimetableRow(ts));
   });
 
   // Build composite batches
@@ -909,32 +899,115 @@ export async function saveTimetable(
   slots: DBTimeSlot[]
 ): Promise<boolean> {
   const cleanInst = (institutionCode || "").trim().toUpperCase();
-  // Delete previous slots for this batch and insert new ones
-  await supabase
+  if (!cleanInst || !batchId) {
+    throw new Error("Institution code and batch ID are required.");
+  }
+
+  const rowMap = new Map<
+    string,
+    {
+      id: string;
+      institution_id: string;
+      batch_id: string;
+      day: string;
+      subject: string;
+      start_time: string;
+      end_time: string;
+      room: string;
+      teacher: string;
+    }
+  >();
+
+  slots.forEach((s, idx) => {
+    const day = normalizeDay(s?.day);
+    if (s?.noClass || s?.subject === NO_CLASS_SUBJECT_MARKER) {
+      const id = `noclass_${batchId}_${day}`;
+      rowMap.set(id, {
+        id,
+        institution_id: cleanInst,
+        batch_id: batchId,
+        day,
+        subject: NO_CLASS_SUBJECT_MARKER,
+        start_time: "",
+        end_time: "",
+        room: String(s?.noClassMessage ?? "").trim(),
+        teacher: "",
+      });
+      return;
+    }
+
+    const subject = String(s?.subject ?? "").trim();
+    if (!subject) return;
+
+    const id = String(s?.id || "").trim() || `slot_${batchId}_${Date.now()}_${idx}`;
+    rowMap.set(id, {
+      id,
+      institution_id: cleanInst,
+      batch_id: batchId,
+      day,
+      subject,
+      start_time: String(s?.startTime ?? ""),
+      end_time: String(s?.endTime ?? ""),
+      room: String(s?.room ?? "").trim(),
+      teacher: String(s?.teacher ?? "").trim(),
+    });
+  });
+
+  const rows = Array.from(rowMap.values());
+
+  // Fetch existing slot IDs first so upsert failures never wipe existing schedule data
+  const { data: existingRows, error: fetchError } = await supabase
     .from("timetable_slots")
-    .delete()
+    .select("id")
     .eq("institution_id", cleanInst)
     .eq("batch_id", batchId);
 
-  if (slots.length > 0) {
-    const rows = slots.map((s, idx) => ({
-      id: s.id || `slot_${Date.now()}_${idx}`,
-      institution_id: cleanInst,
-      batch_id: batchId,
-      day: s.day,
-      subject: s.subject,
-      start_time: s.startTime,
-      end_time: s.endTime,
-      room: s.room || "",
-      teacher: s.teacher || "",
-    }));
+  if (fetchError) {
+    console.error("Error reading existing timetable:", fetchError);
+    throw fetchError;
+  }
 
-    const { error } = await supabase.from("timetable_slots").insert(rows);
-    if (error) {
-      console.error("Error saving timetable:", error);
-      throw error;
+  if (rows.length > 0) {
+    const { error: upsertError } = await supabase
+      .from("timetable_slots")
+      .upsert(rows, { onConflict: "institution_id,id" });
+
+    if (upsertError) {
+      console.error("Error saving timetable:", upsertError);
+      throw upsertError;
+    }
+
+    const newIds = new Set(rows.map((r) => r.id));
+    const staleIds = (existingRows || [])
+      .map((r: { id: string }) => r.id)
+      .filter((id: string) => !newIds.has(id));
+
+    if (staleIds.length > 0) {
+      const { error: pruneError } = await supabase
+        .from("timetable_slots")
+        .delete()
+        .eq("institution_id", cleanInst)
+        .eq("batch_id", batchId)
+        .in("id", staleIds);
+
+      if (pruneError) {
+        console.error("Error pruning removed timetable slots:", pruneError);
+        throw pruneError;
+      }
+    }
+  } else if ((existingRows || []).length > 0) {
+    const { error: deleteError } = await supabase
+      .from("timetable_slots")
+      .delete()
+      .eq("institution_id", cleanInst)
+      .eq("batch_id", batchId);
+
+    if (deleteError) {
+      console.error("Error clearing timetable:", deleteError);
+      throw deleteError;
     }
   }
+
   return true;
 }
 
@@ -1290,15 +1363,7 @@ export function subscribeToStudentData(
       }
 
       if (timeRes.data && callbacks.onTimetableUpdate) {
-        const slots: DBTimeSlot[] = timeRes.data.map((ts: any) => ({
-          id: ts.id,
-          day: ts.day,
-          subject: ts.subject,
-          startTime: ts.start_time,
-          endTime: ts.end_time,
-          room: ts.room || "",
-          teacher: ts.teacher || "",
-        }));
+        const slots: DBTimeSlot[] = timeRes.data.map(mapTimetableRow);
         callbacks.onTimetableUpdate(slots);
       }
 
@@ -1394,17 +1459,31 @@ export function subscribeToStudentData(
             .eq("batch_id", batchId)
             .then((res) => {
               if (res.data && callbacks.onTimetableUpdate) {
-                callbacks.onTimetableUpdate(
-                  res.data.map((ts: any) => ({
-                    id: ts.id,
-                    day: ts.day,
-                    subject: ts.subject,
-                    startTime: ts.start_time,
-                    endTime: ts.end_time,
-                    room: ts.room || "",
-                    teacher: ts.teacher || "",
-                  }))
-                );
+                callbacks.onTimetableUpdate(res.data.map(mapTimetableRow));
+              }
+            });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "batches", filter: `id=eq.${batchId}` },
+        () => {
+          if (!callbacks.onBatchInfoUpdate) return;
+          supabase
+            .from("batches")
+            .select("name, timing_start, timing_end")
+            .eq("institution_id", cleanInst)
+            .eq("id", batchId)
+            .maybeSingle()
+            .then((res) => {
+              if (res.data && callbacks.onBatchInfoUpdate) {
+                callbacks.onBatchInfoUpdate({
+                  name: res.data.name || "",
+                  timing: {
+                    start: res.data.timing_start || "",
+                    end: res.data.timing_end || "",
+                  },
+                });
               }
             });
         }

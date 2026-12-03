@@ -22,6 +22,8 @@ import {
     Home, BookOpen, Users, Palette, Trash2
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import StudentWeeklyTimetable from "@/components/StudentWeeklyTimetable";
+import { formatTimeSlot } from "@/lib/timetableUtils";
 import { initPushNotifications } from "@/lib/notifications";
 
 // --- ZOD SCHEMAS ---
@@ -960,48 +962,19 @@ function StudentContent() {
                                 <div className="flex items-center gap-2 md:gap-4">
                                     <div className="bg-white dark:bg-[#0b1120] border border-slate-100 dark:border-white/5 p-4 md:p-6 rounded-2xl md:rounded-3xl text-center w-32 md:w-40 shadow-sm">
                                         <div className="text-[10px] md:text-xs text-yellow-500 uppercase font-black mb-2 md:mb-3 tracking-widest">Start Time</div>
-                                        <div className="text-lg md:text-2xl font-black text-slate-900 dark:text-white">{currentStudent.batchTiming?.start ? new Date(`1970-01-01T${currentStudent.batchTiming.start}`).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}</div>
+                                        <div className="text-lg md:text-2xl font-black text-slate-900 dark:text-white">{formatTimeSlot(currentStudent.batchTiming?.start, "--:--")}</div>
                                     </div>
                                     <div className="h-1 w-4 md:h-1.5 md:w-6 bg-slate-200 dark:bg-white/20 rounded-full"></div>
                                     <div className="bg-white dark:bg-[#0b1120] border border-slate-100 dark:border-white/5 p-4 md:p-6 rounded-2xl md:rounded-3xl text-center w-32 md:w-40 shadow-sm">
                                         <div className="text-[10px] md:text-xs text-yellow-500 uppercase font-black mb-2 md:mb-3 tracking-widest">End Time</div>
-                                        <div className="text-lg md:text-2xl font-black text-slate-900 dark:text-white">{currentStudent.batchTiming?.end ? new Date(`1970-01-01T${currentStudent.batchTiming.end}`).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}</div>
+                                        <div className="text-lg md:text-2xl font-black text-slate-900 dark:text-white">{formatTimeSlot(currentStudent.batchTiming?.end, "--:--")}</div>
                                     </div>
                                 </div>
 
-                                {currentStudent.timetable && currentStudent.timetable.length > 0 && (
-                                    <div className="w-full max-w-2xl mt-10">
-                                        <h3 className="text-xs font-black text-slate-500 dark:text-zinc-400 uppercase tracking-widest mb-4 text-center sm:text-left">
-                                            Weekly Subject Timetable
-                                        </h3>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {currentStudent.timetable.map((slot: any, idx: number) => (
-                                                <div 
-                                                    key={slot.id || idx}
-                                                    className="bg-white dark:bg-[#0b1120] border border-slate-100 dark:border-white/5 p-4 rounded-2xl shadow-sm flex items-center justify-between"
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs uppercase">
-                                                            {(slot.day || "Day").slice(0, 3)}
-                                                        </div>
-                                                        <div>
-                                                            <div className="font-bold text-sm text-slate-900 dark:text-white">{slot.subject}</div>
-                                                            <div className="text-xs text-slate-500 dark:text-zinc-400">
-                                                                {slot.startTime && slot.endTime ? `${slot.startTime} - ${slot.endTime}` : (slot.time || "Regular")}
-                                                                {slot.room ? ` • ${slot.room}` : ""}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    {slot.teacher && (
-                                                        <span className="text-[10px] font-bold px-2 py-1 bg-slate-50 dark:bg-white/5 rounded-lg text-slate-600 dark:text-zinc-400">
-                                                            {slot.teacher}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+                                <StudentWeeklyTimetable
+                                    key={currentStudent.id || activeStudentIndex}
+                                    timetable={currentStudent.timetable}
+                                />
                             </motion.div>
                         )}
                     </AnimatePresence>
