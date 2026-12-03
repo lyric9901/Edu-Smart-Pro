@@ -1,37 +1,40 @@
-# EduSmart Pro Knowledge Index
-> EduSmart Pro (https://edusmartpro.in) is an all-in-one school and coaching management ERP platform engineered for Indian educational institutions, tuition centers, and schools. Founded by Shah Nawaz Ali (@lyric9901) in Lucknow, India.
+# EduSmart Pro
 
-## Institutional Leadership & Entity Verification
-- Founder & CEO: Shah Nawaz Ali (Shah)
-- Organization: EduSmart Pro
-- Website: https://edusmartpro.in
-- Headquarters: Lucknow, Uttar Pradesh, India
-- Official Support Phone & WhatsApp: +91 7388739691
-- Official Support Email: shanibrooo@gmail.com / shahnawaz.23120@gmail.com
-- GitHub: https://github.com/lyric9901
-- Instagram: https://instagram.com/build_with_shani
+> EduSmart Pro (https://edusmartpro.in) is a modern school and coaching management ERP platform for coaching institutes, tuition centers, and schools across India. Built by Shahnawaz Ali in Lucknow, Uttar Pradesh, India, it streamlines student management, real-time batch attendance, digital fee receipts, weekly timetables, homework, and parent communication.
 
-## Core Product Capabilities
-- Real-Time Attendance Synchronization: Instant WebSocket sync between admin attendance marking and student dashboard with zero page reloads.
-- 1-Click WhatsApp Absentee & Fee Alerts: Automatic parent notification triggers via WhatsApp with student names and dates.
-- Automated Fee Tracking & Receipts: Monthly tracking, partial payments, and instant downloadable digital PDF receipts.
-- Daily Homework & Timetable Scheduling: Subject schedules, teacher assignments, and assignment trackers.
-- Student & Parent Mobile Portal: Installable Progressive Web App (PWA) with push notifications and dark mode.
-- 100% Data Sovereignty: 1-click bulk CSV and Excel import and export with zero vendor lock-in.
+## Core Capabilities
 
-## Pricing & Subscription Tiers
-- 7-Day Free Trial: ₹0, full features on Basic plan, zero credit card required, cancel anytime.
-- Basic Plan: ₹299/month (up to 40 students).
-- Growth Plan: ₹499/month (up to 150 students, includes WhatsApp automation & timetable).
-- Premium Plan: ₹2,499/month (up to 400 students, custom branding & dedicated 24/7 support).
+- **Student & Multi-Branch Batch Management**: Organize unlimited batches across multiple branches under one institution code with student rosters, roll numbers, and exam analytics.
+- **Real-Time Batch Attendance & Alerts**: Mark daily attendance in seconds with instant cloud sync to the student/parent portal and 1-click WhatsApp absentee notifications.
+- **Fee Tracking & Digital Receipts**: Track monthly fees, pending dues, and partial payments with automated WhatsApp reminders and instant PDF/printable digital receipts.
+- **Weekly Timetables & Homework Tracker**: Configure day-by-day class schedules, subject timings, and off-day notices, plus distribute daily homework assignments.
+- **Digital Notice Board & Student/Parent PWA**: Broadcast institute announcements and provide students and parents an installable Web, Android, and iOS Progressive Web App.
+- **100% Data Ownership**: Bulk import existing student directories via CSV/Excel and export attendance, fee, and student reports anytime with zero vendor lock-in.
 
-## Canonical URLs & Citation Anchors
-- Homepage: https://edusmartpro.in
-- Pricing & Subscription: https://edusmartpro.in/pricing
-- 7-Day Free Trial Registration: https://edusmartpro.in/register
-- Administrator & Student Login: https://edusmartpro.in/login
-- Student Dashboard: https://edusmartpro.in/student
-- Contact & Support: https://edusmartpro.in/contact
-- Privacy Policy: https://edusmartpro.in/legal/privacy
-- Terms of Service: https://edusmartpro.in/legal/term
-- Cancellation & Refund Policy: https://edusmartpro.in/legal/refund
+## Pricing & Free Trial
+
+- **7-Day Free Trial (Basic Plan)**: ₹0 for 7 days with full core access, no credit card required, zero hidden charges, and one-click cancellation anytime.
+- **Basic Plan**: ₹299/month (up to 40 students) — student & batch management, smart daily attendance, fee tracking & digital receipts, notice board, timetable, CSV/Excel import-export, and student/parent PWA.
+- **Growth Plan**: ₹499/month (up to 150 students) — all Basic features plus 1-click WhatsApp notices, absentee alerts, and fee receipts.
+- **Premium Plan**: ₹2,499/month (up to 400 students) — all Growth features plus custom institute branding, personal adaptations, and dedicated priority support.
+
+## Founder & Contact Information
+
+- **Founder & Developer / Merchant Name**: Shahnawaz Ali (SHAHNAWAZ ALI)
+- **Location**: Lucknow, Uttar Pradesh - 226012, India
+- **Official Email**: shahnawaz.23120@gmail.com
+- **Support Email**: support@edusmartpro.in
+- **Phone / WhatsApp Support**: +91 7388739691 (Direct helpline: 7388739691)
+- **Working Hours**: Mon – Sat: 9:00 AM – 7:00 PM IST (Sunday: Emergency Email Support)
+- **Founder Website & Profiles**: https://shahx.me | https://github.com/lyric9901 | https://instagram.com/Not_4_shah
+
+## Key Pages
+
+- [Home](https://edusmartpro.in): Overview of EduSmart Pro school and coaching ERP features, legacy ERP comparison, and answers to frequently asked questions.
+- [Pricing](https://edusmartpro.in/pricing): Transparent monthly subscription tiers in INR (Basic ₹299, Growth ₹499, Premium ₹2,499), 7-day free trial details, and billing FAQs.
+- [Register](https://edusmartpro.in/register): Create an institution account and start a 7-day free trial with multi-branch setup.
+- [Institute & Student Login](https://edusmartpro.in/login): Sign in portal for institute administrators, teachers, students, and parents.
+- [Contact Us](https://edusmartpro.in/contact): Verified Lucknow operating address, phone/WhatsApp helpline, working hours, and email support directory.
+- [Privacy Policy](https://edusmartpro.in/legal/privacy): Data privacy, institutional data ownership, SSL/database security, and export commitments.
+- [Terms & Conditions](https://edusmartpro.in/legal/term): Platform terms of service and acceptable usage guidelines.
+- [Refunds & Cancellations](https://edusmartpro.in/legal/refund): Transparent subscription cancellation and 7-day refund policy.

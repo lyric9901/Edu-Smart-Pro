@@ -5,6 +5,31 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Refunds & Cancellations",
   description: "Refunds & Cancellations policy for EduSmart Pro ERP platform operated by SHAHNAWAZ ALI.",
+  alternates: {
+    canonical: "https://edusmartpro.in/legal/refund",
+  },
+  openGraph: {
+    title: "Refunds & Cancellations | EduSmart Pro ERP",
+    description: "Transparent monthly cancellation and 7-day refund policy for EduSmart Pro ERP.",
+    url: "https://edusmartpro.in/legal/refund",
+    siteName: "EduSmart Pro ERP",
+    images: [
+      {
+        url: "/icons/icon-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "EduSmart Pro Refunds and Cancellations",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Refunds & Cancellations | EduSmart Pro ERP",
+    description: "Refunds & Cancellations policy for EduSmart Pro ERP.",
+    images: ["/icons/icon-512x512.png"],
+  },
 };
 
 export default function RefundsAndCancellations() {

@@ -60,8 +60,8 @@ export const metadata: Metadata = {
     "Easy Data Import Export School Software"
   ],
 
-  authors: [{ name: "Shah Nawaz Ali", url: "https://edusmartpro.in" }],
-  creator: "Shah Nawaz Ali",
+  authors: [{ name: "Shahnawaz Ali", url: "https://shahx.me" }],
+  creator: "Shahnawaz Ali",
   publisher: "EduSmart Pro",
 
   alternates: {
@@ -152,6 +152,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context" />
         <BotIdClient protect={protectedRoutes} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

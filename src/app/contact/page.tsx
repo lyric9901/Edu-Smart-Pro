@@ -4,7 +4,32 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Contact EduSmart Pro and merchant operator SHAHNAWAZ ALI for inquiries, technical support, and billing assistance.",
+  description: "Contact EduSmart Pro and founder Shahnawaz Ali (SHAHNAWAZ ALI) in Lucknow, Uttar Pradesh for inquiries, technical support, and billing assistance.",
+  alternates: {
+    canonical: "https://edusmartpro.in/contact",
+  },
+  openGraph: {
+    title: "Contact Us | EduSmart Pro ERP",
+    description: "Official merchant & support directory for EduSmart Pro ERP in Lucknow, Uttar Pradesh (+91 7388739691, shahnawaz.23120@gmail.com).",
+    url: "https://edusmartpro.in/contact",
+    siteName: "EduSmart Pro ERP",
+    images: [
+      {
+        url: "/icons/icon-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "Contact EduSmart Pro ERP Support",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Us | EduSmart Pro ERP",
+    description: "Reach EduSmart Pro support in Lucknow (+91 7388739691 | shahnawaz.23120@gmail.com).",
+    images: ["/icons/icon-512x512.png"],
+  },
 };
 
 export default function ContactPage() {

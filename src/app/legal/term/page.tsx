@@ -5,6 +5,31 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description: "Terms & Conditions agreement for EduSmart Pro ERP platform operated by SHAHNAWAZ ALI.",
+  alternates: {
+    canonical: "https://edusmartpro.in/legal/term",
+  },
+  openGraph: {
+    title: "Terms & Conditions | EduSmart Pro ERP",
+    description: "Terms & Conditions agreement for EduSmart Pro ERP platform operated by SHAHNAWAZ ALI.",
+    url: "https://edusmartpro.in/legal/term",
+    siteName: "EduSmart Pro ERP",
+    images: [
+      {
+        url: "/icons/icon-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "EduSmart Pro Terms and Conditions",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms & Conditions | EduSmart Pro ERP",
+    description: "Terms & Conditions agreement for EduSmart Pro ERP.",
+    images: ["/icons/icon-512x512.png"],
+  },
 };
 
 export default function TermsConditions() {

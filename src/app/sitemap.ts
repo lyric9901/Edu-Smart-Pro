@@ -1,55 +1,57 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+
+const LAST_UPDATED = new Date("2026-12-03T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://edusmartpro.in';
+  const baseUrl = "https://edusmartpro.in";
 
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/register`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/legal/privacy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "yearly",
       priority: 0.4,
     },
     {
       url: `${baseUrl}/legal/term`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "yearly",
       priority: 0.4,
     },
     {
       url: `${baseUrl}/legal/refund`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
+      lastModified: LAST_UPDATED,
+      changeFrequency: "yearly",
       priority: 0.4,
     },
   ];

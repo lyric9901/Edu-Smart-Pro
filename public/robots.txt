@@ -10,48 +10,63 @@ Disallow: /api/
 User-agent: GPTBot
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
+Disallow: /super-admin/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /dashboard/
+Disallow: /student/
 Disallow: /super-admin/
 Disallow: /api/
 

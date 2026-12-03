@@ -26,16 +26,16 @@ export default function ThemeToggle({ compact = false, className = "" }: ThemeTo
         onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         aria-label="Toggle theme"
         title="Toggle theme"
-        className={`touch-target gpu-animated inline-flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all duration-300 ease-in-out hover:scale-105 ${className}`}
+        className={`touch-target inline-flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors duration-150 ${className}`}
       >
-        <CurrentIcon className="h-5 w-5 transition-transform duration-300 ease-in-out" />
+        <CurrentIcon className="h-5 w-5" aria-hidden="true" />
       </button>
     );
   }
 
   return (
     <div
-      className={`bg-slate-100/80 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 backdrop-blur-md inline-flex items-center gap-1 rounded-2xl p-1 ${className}`}
+      className={`bg-slate-100/90 dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-800 inline-flex items-center gap-1 rounded-2xl p-1 ${className}`}
       role="group"
       aria-label="Theme preference"
     >
@@ -48,13 +48,13 @@ export default function ThemeToggle({ compact = false, className = "" }: ThemeTo
             onClick={() => setTheme(value)}
             aria-pressed={isActive}
             title={`${label} theme`}
-            className={`touch-target gpu-animated inline-flex items-center justify-center gap-2 rounded-xl px-3 text-xs font-black transition-all duration-300 ${
+            className={`touch-target inline-flex items-center justify-center gap-2 rounded-xl px-3 text-xs font-black transition-colors duration-150 ${
               isActive
-                ? "bg-slate-950 text-white shadow-lg shadow-slate-900/20 dark:bg-zinc-800 dark:text-white dark:border dark:border-zinc-700"
+                ? "bg-slate-950 text-white shadow-sm dark:bg-zinc-800 dark:text-white dark:border dark:border-zinc-700"
                 : "text-slate-500 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-zinc-800/60 dark:hover:text-white"
             }`}
           >
-            <Icon className={`h-4 w-4 transition-transform duration-300 ${isActive ? "rotate-12" : "rotate-0"}`} />
+            <Icon className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{label}</span>
           </button>
         );

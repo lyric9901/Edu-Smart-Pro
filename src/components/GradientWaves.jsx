@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
+import { detectLowEndDevice } from '@/lib/devicePerformance';
 import './GradientWaves.css';
 
 const hexToRgb = hex => {
@@ -160,8 +161,8 @@ const GradientWaves = ({
     const container = containerRef.current;
     if (!container) return;
 
-    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const { isLowEnd, prefersReducedMotion } = detectLowEndDevice();
+    if (prefersReducedMotion || isLowEnd) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
