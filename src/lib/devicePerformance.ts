@@ -30,14 +30,13 @@ export function detectLowEndDevice(): {
   };
 
   const lowCores =
-    typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4;
+    typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 2;
   const lowMemory =
-    typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4;
+    typeof nav.deviceMemory === "number" && nav.deviceMemory <= 1;
   const saveData = Boolean(nav.connection?.saveData);
   const slowNet =
     nav.connection?.effectiveType === "slow-2g" ||
-    nav.connection?.effectiveType === "2g" ||
-    nav.connection?.effectiveType === "3g";
+    nav.connection?.effectiveType === "2g";
 
   return {
     isLowEnd: lowCores || lowMemory || saveData || slowNet,

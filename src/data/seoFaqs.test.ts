@@ -7,13 +7,17 @@ describe("seoFaqs & entity integrity", () => {
     assert.equal(SITE_ENTITY.url, "https://edusmartpro.in");
     assert.equal(SITE_ENTITY.founderName, "Shahnawaz Ali");
     assert.equal(SITE_ENTITY.founderLegalName, "SHAHNAWAZ ALI");
-    assert.equal(SITE_ENTITY.email, "shahnawaz.23120@gmail.com");
+    assert.equal(SITE_ENTITY.email, "support@edusmartpro.in");
     assert.equal(SITE_ENTITY.supportEmail, "support@edusmartpro.in");
     assert.equal(SITE_ENTITY.telephone, "+91-73887-39691");
     assert.equal(SITE_ENTITY.address.addressLocality, "Lucknow");
     assert.equal(SITE_ENTITY.address.addressRegion, "Uttar Pradesh");
-    assert.equal(SITE_ENTITY.address.postalCode, "226012");
     assert.equal(SITE_ENTITY.address.addressCountry, "IN");
+  });
+
+  it("keeps sameAs focused on external authoritative profiles", () => {
+    assert.ok(!SITE_ENTITY.sameAs.includes(SITE_ENTITY.url as never));
+    assert.ok(SITE_ENTITY.sameAs.includes("https://shahx.me"));
   });
 
   it("keeps landing and pricing FAQs concise (40-60 words) for AEO", () => {

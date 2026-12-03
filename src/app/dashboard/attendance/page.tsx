@@ -20,9 +20,15 @@ import {
 
 const Skeleton = ({ className }: { className?: string }) => (
     <div
-        className={`animate-pulse bg-slate-200 dark:bg-slate-750 rounded-xl ${className}`}
+        className={`animate-pulse bg-slate-200 dark:bg-slate-800 rounded-xl ${className}`}
     />
 );
+
+function parseLocalDate(dateStr: string): Date {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    if (!y || !m || !d) return new Date(dateStr);
+    return new Date(y, m - 1, d);
+}
 
 const emptySubscribe = () => () => {};
 
@@ -537,7 +543,7 @@ export default function AttendancePage() {
                                     </h2>
 
                                     <p className="text-xs uppercase tracking-widest text-slate-400 font-bold mt-1">
-                                        {new Date(selectedDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
+                                        {parseLocalDate(selectedDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
                                     </p>
                                 </div>
 
@@ -555,7 +561,7 @@ export default function AttendancePage() {
                                     <motion.button
                                         whileTap={{ scale: 0.96 }}
                                         onClick={() => markAll("not-marked")}
-                                        className="px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-850 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm transition shadow-xs"
+                                        className="px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm transition shadow-xs"
                                         title="Clear all attendance for this date (stores nothing in DB)"
                                     >
                                         <Minus size={16} />
@@ -624,7 +630,7 @@ export default function AttendancePage() {
 
                                     return (
                                         <motion.div
-                                            key={`${student.id}_${selectedDate}_${status}`}
+                                            key={`${student.id}_${selectedDate}`}
                                             variants={itemVariants}
                                             whileTap={{ scale: 0.985 }}
                                             onClick={() =>

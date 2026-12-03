@@ -11,12 +11,27 @@ export async function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, BCRYPT_SALT_ROUNDS);
 }
 
+export function isBcryptHash(value: string): boolean {
+  return (
+    value.startsWith("$2a$") ||
+    value.startsWith("$2b$") ||
+    value.startsWith("$2y$")
+  );
+}
+
+/**
+ * Escape SQL LIKE/ILIKE pattern wildcards (%, _, \) for exact case-insensitive matches.
+ */
+export function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
 /**
  * Verify password against stored hash or fallback to plaintext (auto-upgrade supported)
  */
 export async function verifyPassword(plain: string, stored: string): Promise<boolean> {
   if (!plain || !stored) return false;
-  if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
+  if (isBcryptHash(stored)) {
     return bcrypt.compare(plain, stored);
   }
   // Constant time comparison for plaintext fallback

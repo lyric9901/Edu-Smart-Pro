@@ -37,7 +37,7 @@ const GradientWaves = dynamic(() => import("@/components/GradientWaves"), {
 const scrollReveal = {
   initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-40px" },
+  viewport: { once: true, amount: "some" as const },
   transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
 };
 
@@ -184,6 +184,7 @@ export default function LandingClient() {
 
   const perf = useDevicePerformance();
   const reduceEffects = perf.shouldReduceEffects;
+  const prefersReducedMotion = perf.prefersReducedMotion;
   const showWebGLWaves = perf.ready && !reduceEffects;
 
   useEffect(() => {
@@ -224,8 +225,8 @@ export default function LandingClient() {
   };
 
   return (
-    <MotionConfig reducedMotion={reduceEffects ? "always" : "user"}>
-      <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-200 dark:bg-[#0B0F19] dark:text-slate-100 dark:selection:bg-blue-500/30 overflow-x-hidden">
+    <MotionConfig reducedMotion={prefersReducedMotion ? "always" : "user"}>
+      <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-200 dark:bg-[#0B0F19] dark:text-slate-100 dark:selection:bg-blue-500/30 overflow-x-clip">
         {/* Smooth anchor scrolling (disabled when reduced-motion is preferred) */}
         <style
           dangerouslySetInnerHTML={{
@@ -632,7 +633,7 @@ export default function LandingClient() {
           >
             <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
               <motion.div
-                {...(reduceEffects ? {} : scrollReveal)}
+                {...scrollReveal}
                 className="text-left md:text-center mb-10 md:mb-14 max-w-3xl mx-auto"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">
@@ -653,16 +654,16 @@ export default function LandingClient() {
               <motion.div
                 ref={featuresRef}
                 onScroll={() => handleScroll(featuresRef, setActiveFeature)}
-                variants={reduceEffects ? undefined : staggerContainer}
-                initial={reduceEffects ? false : "hidden"}
-                whileInView={reduceEffects ? undefined : "show"}
-                viewport={{ once: true, margin: "-20px" }}
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: "some" }}
                 className={`flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 -mx-5 px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 lg:pb-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible ${hideScrollbar}`}
               >
                 {features.map((feature, index) => (
                   <motion.div
                     key={index}
-                    variants={reduceEffects ? undefined : staggerItem}
+                    variants={staggerItem}
                     className="w-[78%] sm:w-[46%] lg:w-auto shrink-0 snap-center bg-slate-50 dark:bg-[#0B0F19] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col"
                   >
                     <div
@@ -789,7 +790,7 @@ export default function LandingClient() {
           >
             <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
               <motion.div
-                {...(reduceEffects ? {} : scrollReveal)}
+                {...scrollReveal}
                 className="text-left md:text-center mb-10 md:mb-14"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">
@@ -991,7 +992,7 @@ export default function LandingClient() {
                 <div className="flex items-center gap-2">
                   <span className="text-slate-400 dark:text-slate-500">Location:</span>
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    Lucknow, Uttar Pradesh - 226012, India
+                    Lucknow, Uttar Pradesh, India
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

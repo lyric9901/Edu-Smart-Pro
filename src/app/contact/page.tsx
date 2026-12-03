@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Contact Us | EduSmart Pro ERP",
-    description: "Official merchant & support directory for EduSmart Pro ERP in Lucknow, Uttar Pradesh (+91 7388739691, shahnawaz.23120@gmail.com).",
+    description: "Official merchant & support directory for EduSmart Pro ERP in Lucknow, Uttar Pradesh, India (+91 7388739691, support@edusmartpro.in).",
     url: "https://edusmartpro.in/contact",
     siteName: "EduSmart Pro ERP",
     images: [
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Contact Us | EduSmart Pro ERP",
-    description: "Reach EduSmart Pro support in Lucknow (+91 7388739691 | shahnawaz.23120@gmail.com).",
+    description: "Reach EduSmart Pro support in Lucknow, Uttar Pradesh, India (+91 7388739691 | support@edusmartpro.in).",
     images: ["/icons/icon-512x512.png"],
   },
 };
@@ -92,10 +92,10 @@ export default function ContactPage() {
             <div className="overflow-hidden">
               <h2 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Official Email</h2>
               <a
-                href="mailto:shahnawaz.23120@gmail.com"
+                href="mailto:support@edusmartpro.in"
                 className="block font-bold text-sm text-blue-600 dark:text-blue-400 hover:underline mt-0.5 truncate"
               >
-                shahnawaz.23120@gmail.com
+                support@edusmartpro.in
               </a>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 24-48 hours response time
@@ -148,7 +148,7 @@ export default function ContactPage() {
             <h2 className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Physical Operating Address</h2>
             <address className="not-italic text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed mt-1">
               <strong>shahx.me</strong> (Operated by SHAHNAWAZ ALI)<br />
-              Lucknow, Uttar Pradesh - 226012, India
+              Lucknow, Uttar Pradesh, India
             </address>
           </div>
         </div>

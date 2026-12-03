@@ -90,17 +90,17 @@ export default function Register() {
                 
                 <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 text-left mb-6 relative overflow-hidden">
                     <div className="absolute top-0 right-0 bg-yellow-400 text-[10px] font-bold px-2 py-1 rounded-bl-lg">ADMIN ACCESS</div>
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Your Magic Link</label>
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Your Magic Link</p>
                     <div className="flex gap-3 items-center mt-2">
                         <code className="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-sm font-mono text-slate-600 overflow-hidden text-ellipsis whitespace-nowrap">
                             {magicLink}
                         </code>
-                        <button onClick={copyLink} className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200">
-                            <Copy size={18}/>
+                        <button type="button" aria-label="Copy magic login link" onClick={copyLink} className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200">
+                            <Copy size={18} aria-hidden="true"/>
                         </button>
                     </div>
-                    <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
-                        <ShieldCheck size={12} className="text-green-600"/> Save this link safely. It&apos;s your key.
+                    <p className="text-xs text-slate-600 mt-3 flex items-center gap-1">
+                        <ShieldCheck size={12} className="text-green-600" aria-hidden="true"/> Save this link safely. It&apos;s your key.
                     </p>
                 </div>
 
@@ -168,40 +168,41 @@ export default function Register() {
                 
                 {/* Coaching Details */}
                 <div className="space-y-4">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Institute Details</p>
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">Institute Details</p>
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-1 flex items-center focus-within:ring-2 ring-blue-500 transition-all">
-                        <div className="p-3 text-slate-400"><Building2 size={20}/></div>
-                        <input required placeholder="Coaching Name" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, name: e.target.value})} />
+                        <div className="p-3 text-slate-500" aria-hidden="true"><Building2 size={20}/></div>
+                        <input required aria-label="Coaching or Institute Name" placeholder="Coaching Name" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, name: e.target.value})} />
                     </div>
                     <div className="flex gap-4">
                         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-1 flex items-center focus-within:ring-2 ring-blue-500 transition-all w-1/2">
-                            <div className="p-3 text-slate-400"><User size={20}/></div>
-                            <input required placeholder="Owner Name" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, owner: e.target.value})} />
+                            <div className="p-3 text-slate-500" aria-hidden="true"><User size={20}/></div>
+                            <input required aria-label="Owner Name" placeholder="Owner Name" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, owner: e.target.value})} />
                         </div>
                         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-1 flex items-center focus-within:ring-2 ring-blue-500 transition-all w-1/2">
-                            <div className="p-3 text-slate-400"><Phone size={20}/></div>
-                            <input required placeholder="Mobile" type="tel" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, phone: e.target.value})} />
+                            <div className="p-3 text-slate-500" aria-hidden="true"><Phone size={20}/></div>
+                            <input required aria-label="Mobile Number" placeholder="Mobile" type="tel" className="bg-transparent w-full outline-none text-slate-800 font-medium" onChange={e => setForm({...form, phone: e.target.value})} />
                         </div>
                     </div>
                 </div>
 
                 {/* --- BRANCHES SECTION --- */}
                 <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <MapPin size={14}/> Campuses / Branches
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-widest flex items-center gap-1">
+                        <MapPin size={14} aria-hidden="true"/> Campuses / Branches
                     </p>
                     {branches.map((branch, index) => (
                         <div key={index} className="flex items-center gap-2">
                             <input 
                                 required
+                                aria-label={`Branch ${index + 1} name`}
                                 placeholder={`Branch ${index + 1} (e.g. Main Branch)`}
                                 value={branch}
                                 onChange={(e) => handleUpdateBranch(index, e.target.value)}
                                 className="w-full p-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-blue-500 transition font-medium"
                             />
                             {branches.length > 1 && (
-                                <button type="button" onClick={() => handleRemoveBranch(index)} className="p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition">
-                                    <X size={18}/>
+                                <button type="button" aria-label={`Remove branch ${index + 1}`} onClick={() => handleRemoveBranch(index)} className="p-3 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition">
+                                    <X size={18} aria-hidden="true"/>
                                 </button>
                             )}
                         </div>
@@ -211,20 +212,20 @@ export default function Register() {
                         onClick={handleAddBranch}
                         className="text-sm font-bold text-blue-600 flex items-center gap-1 hover:text-blue-700 transition pt-2"
                     >
-                        <Plus size={16}/> Add Another Branch
+                        <Plus size={16} aria-hidden="true"/> Add Another Branch
                     </button>
                 </div>
 
                 {/* Login Credentials */}
                 <div className="space-y-4 pt-2">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Create Login</p>
+                    <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">Create Login</p>
                     <div className="bg-blue-50 border border-blue-100 rounded-2xl p-1 flex items-center focus-within:ring-2 ring-blue-500 transition-all">
-                        <div className="p-3 text-blue-500"><User size={20}/></div>
-                        <input required placeholder="Choose Username" className="bg-transparent w-full outline-none text-slate-800 font-bold" onChange={e => setForm({...form, username: e.target.value})} />
+                        <div className="p-3 text-blue-600" aria-hidden="true"><User size={20}/></div>
+                        <input required aria-label="Admin Username" placeholder="Choose Username" className="bg-transparent w-full outline-none text-slate-800 font-bold" onChange={e => setForm({...form, username: e.target.value})} />
                     </div>
                     <div className="bg-blue-50 border border-blue-100 rounded-2xl p-1 flex items-center focus-within:ring-2 ring-blue-500 transition-all">
-                        <div className="p-3 text-blue-500"><Lock size={20}/></div>
-                        <input required type="password" placeholder="Set Password" className="bg-transparent w-full outline-none text-slate-800 font-bold" onChange={e => setForm({...form, password: e.target.value})} />
+                        <div className="p-3 text-blue-600" aria-hidden="true"><Lock size={20}/></div>
+                        <input required aria-label="Admin Password" type="password" placeholder="Set Password" className="bg-transparent w-full outline-none text-slate-800 font-bold" onChange={e => setForm({...form, password: e.target.value})} />
                     </div>
                 </div>
 

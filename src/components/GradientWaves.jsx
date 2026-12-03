@@ -167,16 +167,21 @@ const GradientWaves = ({
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
 
-    const renderer = new Renderer({
-      webgl: 2,
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      powerPreference: 'high-performance',
-      dpr
-    });
+    let renderer;
+    try {
+      renderer = new Renderer({
+        webgl: 2,
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        powerPreference: 'high-performance',
+        dpr
+      });
+    } catch {
+      return;
+    }
 
-    const gl = renderer.gl;
+    const gl = renderer?.gl;
     if (!gl) return;
     gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;

@@ -24,6 +24,7 @@ export default function PricingClient() {
   const popularCardRef = useRef<HTMLDivElement>(null);
   const perf = useDevicePerformance();
   const reduceEffects = perf.shouldReduceEffects;
+  const prefersReducedMotion = perf.prefersReducedMotion;
 
   const plans = [
     {
@@ -122,7 +123,7 @@ export default function PricingClient() {
   };
 
   return (
-    <MotionConfig reducedMotion={reduceEffects ? "always" : "user"}>
+    <MotionConfig reducedMotion={prefersReducedMotion ? "always" : "user"}>
       <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100 pb-20">
         {/* --- HEADER --- */}
         <header className="w-full bg-white border-b border-slate-100 py-4">
@@ -216,13 +217,9 @@ export default function PricingClient() {
                   <motion.div
                     key={plan.name}
                     ref={isAutoScrollTarget ? popularCardRef : null}
-                    initial={reduceEffects ? false : { opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={
-                      reduceEffects
-                        ? { duration: 0 }
-                        : { duration: 0.35, delay: index * 0.06 }
-                    }
+                    transition={{ duration: 0.35, delay: index * 0.06 }}
                     className={`min-w-[88vw] sm:min-w-[320px] snap-center shrink-0 md:min-w-0 md:w-auto w-full bg-white rounded-3xl shadow-xl overflow-hidden relative flex flex-col ${
                       plan.popular ? "border-2 border-blue-600" : "border border-slate-200"
                     }`}

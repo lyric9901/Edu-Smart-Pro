@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { checkBotId } from "botid/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { verifyPassword, hashPassword, checkRateLimit } from "@/lib/security";
+import { verifyPassword, hashPassword, checkRateLimit, escapeLikePattern, isBcryptHash } from "@/lib/security";
 
 export async function POST(request: Request) {
   const verification = await checkBotId();
@@ -36,12 +36,12 @@ export async function POST(request: Request) {
 
     const supabaseAdmin = getSupabaseAdmin();
 
-    // 1. Find student by institution and name (case-insensitive)
+    // 1. Find student by institution and name (case-insensitive, wildcards escaped)
     const { data: students, error: studentErr } = await supabaseAdmin
       .from("students")
       .select("id, name, phone, roll_number, password, performance")
       .eq("institution_id", code)
-      .ilike("name", inputName);
+      .ilike("name", escapeLikePattern(inputName));
 
     if (studentErr || !students || students.length === 0) {
       return NextResponse.json(
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
       if (isValid) {
         // Auto-upgrade plaintext password to bcrypt hash in background
-        if (storedPass && !storedPass.startsWith("$2a$") && !storedPass.startsWith("$2b$")) {
+        if (storedPass && !isBcryptHash(storedPass)) {
           const hashed = await hashPassword(storedPass);
           supabaseAdmin
             .from("students")

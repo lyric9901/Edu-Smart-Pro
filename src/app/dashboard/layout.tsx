@@ -93,13 +93,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <School /> {schoolName}
          </div>
          <div className="flex items-center gap-2">
-         <button className="touch-target relative rounded-2xl glass-card text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 transition">
+         <Link href="/dashboard/notices" aria-label="View notifications" className="touch-target relative rounded-2xl glass-card text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center justify-center">
             <Bell size={20} />
             <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border border-white dark:border-zinc-900"></span>
             </span>
-         </button>
+         </Link>
          </div>
       </div>
 

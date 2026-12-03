@@ -25,7 +25,7 @@ export default function NoticesPage() {
       });
       return () => unsubscribe();
     }
-  }, [user]);
+  }, [user?.institutionCode]);
 
   const sendNotice = async () => {
     if (!msg.trim() || !user?.institutionCode) return;
@@ -62,8 +62,13 @@ export default function NoticesPage() {
   };
 
   const deleteNotice = async (id: string) => {
-    if(confirm("Delete this notice?") && user?.institutionCode) {
-       await dbDeleteNotice(user.institutionCode, id);
+    if (confirm("Delete this notice?") && user?.institutionCode) {
+      try {
+        await dbDeleteNotice(user.institutionCode, id);
+      } catch (err) {
+        console.error("Failed to delete notice:", err);
+        alert("Failed to delete notice.");
+      }
     }
   };
 

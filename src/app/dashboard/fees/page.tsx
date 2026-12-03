@@ -37,7 +37,7 @@ const MONTHS = [
 
 const Skeleton = ({ className }: { className?: string }) => (
     <div
-        className={`animate-pulse bg-slate-200 dark:bg-slate-750 rounded-xl ${className}`}
+        className={`animate-pulse bg-slate-200 dark:bg-slate-800 rounded-xl ${className}`}
     />
 );
 
@@ -167,19 +167,27 @@ export default function FeesPage() {
         const currentStatus = student.fees?.[year]?.[monthKey] || "pending";
         const newStatus = currentStatus === "paid" ? "pending" : "paid";
 
-        // Optimistic update
-        const updatedBatch = { ...selectedBatch };
-        const updatedStudents = [...updatedBatch.students];
-        const updatedStudent = { ...updatedStudents[studentIndex] };
+        // Optimistic update (immutable nested copy)
+        const previousBatch = selectedBatch;
+        const updatedStudents = selectedBatch.students.map((s: any, idx: number) => {
+            if (idx !== studentIndex) return s;
+            const existingFees = s.fees || {};
+            const existingYearFees = existingFees[year] || {};
+            return {
+                ...s,
+                fees: {
+                    ...existingFees,
+                    [year]: {
+                        ...existingYearFees,
+                        [monthKey]: newStatus,
+                    },
+                },
+            };
+        });
 
-        if (!updatedStudent.fees) updatedStudent.fees = {};
-        if (!updatedStudent.fees[year]) updatedStudent.fees[year] = {};
-        updatedStudent.fees[year][monthKey] = newStatus;
-
-        updatedStudents[studentIndex] = updatedStudent;
-        updatedBatch.students = updatedStudents;
-
+        const updatedBatch = { ...selectedBatch, students: updatedStudents };
         setSelectedBatch(updatedBatch);
+        setBatches((prev) => prev.map((b) => (b.id === updatedBatch.id ? updatedBatch : b)));
 
         try {
             await recordFee(
@@ -196,6 +204,8 @@ export default function FeesPage() {
             }
         } catch (error) {
             console.error("Error updating fee status:", error);
+            setSelectedBatch(previousBatch);
+            setBatches((prev) => prev.map((b) => (b.id === previousBatch.id ? previousBatch : b)));
             toast.error("Failed to update fee record. Please try again.");
         }
     };
@@ -204,19 +214,21 @@ export default function FeesPage() {
     const markAllPaid = async () => {
         if (!selectedBatch || !user?.institutionCode || selectedBatch.students.length === 0) return;
 
-        const updatedBatch = { ...selectedBatch };
-        const updatedStudents = updatedBatch.students.map((student: any) => {
-            const fees = { ...student.fees };
-            if (!fees[year]) fees[year] = {};
-            fees[year][selectedMonthKey] = "paid";
-            return {
-                ...student,
-                fees,
-            };
-        });
+        const previousBatch = selectedBatch;
+        const updatedStudents = selectedBatch.students.map((student: any) => ({
+            ...student,
+            fees: {
+                ...(student.fees || {}),
+                [year]: {
+                    ...(student.fees?.[year] || {}),
+                    [selectedMonthKey]: "paid",
+                },
+            },
+        }));
 
-        updatedBatch.students = updatedStudents;
+        const updatedBatch = { ...selectedBatch, students: updatedStudents };
         setSelectedBatch(updatedBatch);
+        setBatches((prev) => prev.map((b) => (b.id === updatedBatch.id ? updatedBatch : b)));
 
         try {
             const studentIds = selectedBatch.students.map((s: any) => s.id);
@@ -231,6 +243,8 @@ export default function FeesPage() {
             toast.success(`All students marked Paid for ${selectedMonthName} ${year}!`);
         } catch (err) {
             console.error("Error marking all paid:", err);
+            setSelectedBatch(previousBatch);
+            setBatches((prev) => prev.map((b) => (b.id === previousBatch.id ? previousBatch : b)));
             toast.error("Failed to mark all as paid.");
         }
     };

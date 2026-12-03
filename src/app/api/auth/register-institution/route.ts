@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { checkBotId } from "botid/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { hashPassword, checkRateLimit } from "@/lib/security";
+import { hashPassword, checkRateLimit, escapeLikePattern } from "@/lib/security";
 
 export async function POST(request: Request) {
   const verification = await checkBotId();
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const { data: existingAdmin } = await supabaseAdmin
       .from("admins")
       .select("id")
-      .ilike("username", cleanUsername)
+      .ilike("username", escapeLikePattern(cleanUsername))
       .maybeSingle();
 
     if (existingAdmin) {
@@ -109,13 +109,14 @@ export async function POST(request: Request) {
 
     if (adminErr) {
       console.error("Error creating admin:", adminErr);
+      await supabaseAdmin.from("institutions").delete().eq("id", institutionCode);
       return NextResponse.json(
         { success: false, message: "Failed to create admin credentials." },
         { status: 500 }
       );
     }
 
-    // 3. Create branches
+    // 3. Create branches (deduplicated by sanitized ID)
     const validBranches = Array.isArray(branches)
       ? branches.filter((b: any) => typeof b === "string" && b.trim() !== "")
       : [];
@@ -124,17 +125,25 @@ export async function POST(request: Request) {
       validBranches.push("Main Branch");
     }
 
-    const branchRows = validBranches.map((bName: string) => {
+    const branchMap = new Map<string, { id: string; institution_id: string; name: string }>();
+    validBranches.forEach((bName: string, idx: number) => {
       const bTrimmed = bName.trim();
-      const bId = bTrimmed.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      return {
-        id: bId || "main-branch",
+      const baseId = bTrimmed.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "main-branch";
+      const uniqueId = branchMap.has(baseId) ? `${baseId}-${idx + 1}` : baseId;
+      branchMap.set(uniqueId, {
+        id: uniqueId,
         institution_id: institutionCode,
         name: bTrimmed,
-      };
+      });
     });
 
-    await supabaseAdmin.from("branches").upsert(branchRows);
+    const { error: branchErr } = await supabaseAdmin
+      .from("branches")
+      .upsert(Array.from(branchMap.values()));
+
+    if (branchErr) {
+      console.error("Error creating branches:", branchErr);
+    }
 
     return NextResponse.json({
       success: true,

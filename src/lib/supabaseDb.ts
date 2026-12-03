@@ -531,17 +531,19 @@ export async function addStudent(
 ): Promise<string> {
   const cleanInst = (institutionCode || "").trim().toUpperCase();
   const studentId = String(student.id || Date.now());
-  const hashedPassword = student.password ? await hashPassword(student.password.trim()) : "";
-
-  // 1. Upsert student in students table
-  const { error: sError } = await supabase.from("students").upsert({
+  const studentPayload: Record<string, any> = {
     id: studentId,
     institution_id: cleanInst,
     name: student.name.trim(),
     phone: student.phone ? String(student.phone).trim() : "N/A",
     roll_number: student.rollNumber ? String(student.rollNumber).trim() : "",
-    password: hashedPassword,
-  });
+  };
+  if (student.password) {
+    studentPayload.password = await hashPassword(student.password.trim());
+  }
+
+  // 1. Upsert student in students table (omit password column unless explicitly provided so anon RLS grants succeed)
+  const { error: sError } = await supabase.from("students").upsert(studentPayload);
 
   if (sError) {
     console.error("Error adding student:", sError);
@@ -581,14 +583,19 @@ export async function addMultipleStudents(
   const cleanInst = (institutionCode || "").trim().toUpperCase();
 
   const studentsRows = await Promise.all(
-    students.map(async (s, idx) => ({
-      id: String(s.id || `student_${Date.now()}_${idx}`),
-      institution_id: cleanInst,
-      name: s.name.trim(),
-      phone: s.phone ? String(s.phone).trim() : "N/A",
-      roll_number: s.rollNumber ? String(s.rollNumber).trim() : "",
-      password: s.password ? await hashPassword(s.password.trim()) : "",
-    }))
+    students.map(async (s, idx) => {
+      const row: Record<string, any> = {
+        id: String(s.id || `student_${Date.now()}_${idx}`),
+        institution_id: cleanInst,
+        name: s.name.trim(),
+        phone: s.phone ? String(s.phone).trim() : "N/A",
+        roll_number: s.rollNumber ? String(s.rollNumber).trim() : "",
+      };
+      if (s.password) {
+        row.password = await hashPassword(s.password.trim());
+      }
+      return row;
+    })
   );
 
   const { error: sError } = await supabase.from("students").upsert(studentsRows);

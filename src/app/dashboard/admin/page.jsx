@@ -263,17 +263,20 @@ export default function AdminDashboard() {
         showToast("No students to export!", "error");
         return;
     }
-    let csvContent = "data:text/csv;charset=utf-8,ID,Name,Phone,Performance Score\n";
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const rows = ["ID,Name,Phone,Performance Score"];
     selectedBatch.students.forEach(s => {
-        csvContent += `${s.id},"${s.name}","${s.phone}",${s.performance || 0}\n`;
+        rows.push([escapeCsv(s.id), escapeCsv(s.name), escapeCsv(s.phone), Number(s.performance || 0)].join(","));
     });
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", `${selectedBatch.name}_Students.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
     showToast("Student list downloaded!");
   };
 
@@ -764,7 +767,7 @@ export default function AdminDashboard() {
                                 ))}
                                 </AnimatePresence>
                                 {filteredStudents.length === 0 && (
-                                    <tr><td colSpan="4" className="p-16 text-center text-zinc-500 font-medium bg-slate-50 dark:bg-slate-900/50/30 border-dashed">No students found in this batch.</td></tr>
+                                    <tr><td colSpan="4" className="p-16 text-center text-zinc-500 font-medium bg-slate-50 dark:bg-slate-900/30 border-dashed">No students found in this batch.</td></tr>
                                 )}
                                 </tbody>
                             </table>

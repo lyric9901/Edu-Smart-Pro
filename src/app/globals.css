@@ -40,7 +40,7 @@ html,
 body {
   background: var(--background);
   color: var(--foreground);
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -63,7 +63,7 @@ textarea {
   .app-shell {
     position: relative;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
     background:
       radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.22), transparent 30rem),
       radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.16), transparent 28rem),

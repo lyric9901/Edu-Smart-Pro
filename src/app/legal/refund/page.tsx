@@ -75,7 +75,7 @@ export default function RefundsAndCancellations() {
 
             <section>
                 <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">3. Processing Time for Refunds & Cancellations</h2>
-                <p className="text-slate-600 dark:text-slate-300 text-sm">Approved refunds requested through official channels (email: <a href="mailto:shahnawaz.23120@gmail.com" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">shahnawaz.23120@gmail.com</a>) are processed within 7-14 business days directly to the original payment method.</p>
+                <p className="text-slate-600 dark:text-slate-300 text-sm">Approved refunds requested through official channels (email: <a href="mailto:support@edusmartpro.in" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">support@edusmartpro.in</a>) are processed within 7-14 business days directly to the original payment method.</p>
             </section>
 
             <section>

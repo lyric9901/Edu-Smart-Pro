@@ -13,20 +13,18 @@ export const SITE_ENTITY = {
   founderAlternateNames: ["Shah Nawaz Ali", "Shah", "SHAHNAWAZ ALI"],
   founderJobTitle: "Founder & Developer",
   founderSite: "https://shahx.me",
-  email: "shahnawaz.23120@gmail.com",
+  email: "support@edusmartpro.in",
   supportEmail: "support@edusmartpro.in",
   telephone: "+91-73887-39691",
   telephoneDisplay: "+91 7388739691",
   telephoneRaw: "7388739691",
   address: {
-    streetAddress: "Lucknow",
+    streetAddress: "Lucknow, Uttar Pradesh, India",
     addressLocality: "Lucknow",
     addressRegion: "Uttar Pradesh",
-    postalCode: "226012",
     addressCountry: "IN",
   },
   sameAs: [
-    "https://edusmartpro.in",
     "https://shahx.me",
     "https://github.com/lyric9901",
     "https://instagram.com/Not_4_shah",
@@ -52,7 +50,7 @@ export const LANDING_FAQS: SeoFaqItem[] = [
   },
   {
     q: "How much does EduSmart Pro cost in INR and how do I reach support in Lucknow?",
-    a: "Monthly subscriptions start at ₹299/month (Basic, up to 40 students), ₹499/month (Growth, up to 150 students), and ₹2,499/month (Premium, up to 400 students). Direct support operates from Lucknow, Uttar Pradesh (226012) via phone or WhatsApp at +91 7388739691 and email at shahnawaz.23120@gmail.com or support@edusmartpro.in.",
+    a: "Monthly subscriptions start at ₹299/month (Basic, up to 40 students), ₹499/month (Growth, up to 150 students), and ₹2,499/month (Premium, up to 400 students). Direct support operates from Lucknow, Uttar Pradesh, India via phone or WhatsApp at +91 7388739691 and email at support@edusmartpro.in for coaching centers and schools.",
   },
 ];
 
@@ -71,6 +69,6 @@ export const PRICING_FAQS: SeoFaqItem[] = [
   },
   {
     q: "Can your team help migrate our existing student and fee records?",
-    a: "Yes. EduSmart Pro supports instant CSV and Excel bulk import for student directories, batches, and records, with zero downtime. Our Lucknow-based support team also provides free 1-on-1 migration assistance via WhatsApp or phone at +91 7388739691 and email at shahnawaz.23120@gmail.com (Mon–Sat, 9:00 AM–7:00 PM IST).",
+    a: "Yes. EduSmart Pro supports instant CSV and Excel bulk import for student directories, batches, and records, with zero downtime. Our Lucknow, Uttar Pradesh, India support team also provides free 1-on-1 migration assistance via WhatsApp or phone at +91 7388739691 and email at support@edusmartpro.in (Mon–Sat, 9:00 AM–7:00 PM IST).",
   },
 ];

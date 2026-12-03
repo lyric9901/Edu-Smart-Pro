@@ -1,7 +1,7 @@
 // src/app/api/super-admin/institutions/route.ts
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { verifySuperAdminToken, hashPassword } from "@/lib/security";
+import { verifySuperAdminToken, hashPassword, escapeLikePattern } from "@/lib/security";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 async function isAuthorized(): Promise<boolean> {
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
       await supabaseAdmin.from("institutions").delete().eq("id", String(institutionId));
       if (username) {
-        await supabaseAdmin.from("admins").delete().ilike("username", String(username).trim());
+        await supabaseAdmin.from("admins").delete().ilike("username", escapeLikePattern(String(username).trim()));
       }
       return NextResponse.json({ success: true, message: "Institution deleted." });
     }
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       const { error } = await supabaseAdmin
         .from("admins")
         .update({ password: hashed })
-        .ilike("username", cleanUser);
+        .ilike("username", escapeLikePattern(cleanUser));
 
       if (error) throw error;
       return NextResponse.json({ success: true, message: "Password updated." });

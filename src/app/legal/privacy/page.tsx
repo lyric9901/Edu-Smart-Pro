@@ -49,10 +49,10 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="p-5 rounded-2xl bg-blue-50 border border-blue-200">
-                <div className="flex items-center gap-2 mb-2 text-blue-900 font-bold text-lg">
-                  <HeartHandshake size={22} className="text-blue-600" />
+                <h2 className="flex items-center gap-2 mb-2 text-blue-900 font-bold text-lg">
+                  <HeartHandshake size={22} className="text-blue-600" aria-hidden="true" />
                   <span>5. Dedicated to Indian Institutes & Educators</span>
-                </div>
+                </h2>
                 <p className="text-slate-700 text-sm leading-relaxed">
                   EduSmart Pro is an independent software platform developed with the core mission to digitally empower tuition centers, coaching academies, and schools nationwide with reliable, modern management tools. By choosing our platform, you equip your institute with privacy-first digital infrastructure. Please note: EduSmart Pro is a privately developed commercial software platform with no governmental affiliation, ensuring complete operational neutrality, privacy, and dedicated institute-first innovation.
                 </p>
@@ -65,14 +65,14 @@ export default function PrivacyPolicy() {
 
             <section>
                 <h2 className="text-xl font-bold mb-3 text-slate-900">7. Official Support & Inquiries</h2>
-                <p className="text-slate-600 mb-3">If you have any questions regarding your data privacy, data export, or technical support, please contact our founder & support team directly:</p>
-                <div className="flex flex-col sm:flex-row gap-4 p-4 rounded-xl bg-slate-100 border border-slate-200 text-sm">
-                  <div className="flex items-center gap-2 text-slate-800 font-semibold">
-                    <Phone size={16} className="text-blue-600" /> +91 73887-39691
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-800 font-semibold">
-                    <Mail size={16} className="text-blue-600" /> shanibrooo@gmail.com
-                  </div>
+                <p className="text-slate-600 mb-3">If you have any questions regarding your data privacy, data export, or technical support, please contact our founder & support team directly in Lucknow, Uttar Pradesh, India:</p>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-4 p-4 rounded-xl bg-slate-100 border border-slate-200 text-sm">
+                  <a href="tel:7388739691" className="flex items-center gap-2 text-slate-800 font-semibold hover:text-blue-600 transition">
+                    <Phone size={16} className="text-blue-600" aria-hidden="true" /> +91 73887-39691
+                  </a>
+                  <a href="mailto:support@edusmartpro.in" className="flex items-center gap-2 text-slate-800 font-semibold hover:text-blue-600 transition">
+                    <Mail size={16} className="text-blue-600" aria-hidden="true" /> support@edusmartpro.in
+                  </a>
                 </div>
             </section>
         </div>

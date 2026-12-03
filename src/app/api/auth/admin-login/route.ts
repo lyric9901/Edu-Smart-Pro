@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { checkBotId } from "botid/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { verifyPassword, hashPassword, checkRateLimit, createAdminSessionToken } from "@/lib/security";
+import { verifyPassword, hashPassword, checkRateLimit, createAdminSessionToken, escapeLikePattern, isBcryptHash } from "@/lib/security";
 
 export async function POST(request: Request) {
   const verification = await checkBotId();
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     let adminQuery = supabaseAdmin
       .from("admins")
       .select("id, username, password, institution_id, role")
-      .ilike("username", cleanUsername);
+      .ilike("username", escapeLikePattern(cleanUsername));
 
     if (cleanInst) {
       adminQuery = adminQuery.eq("institution_id", cleanInst);
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     }
 
     // Auto-upgrade legacy plaintext password to bcrypt hash
-    if (!admin.password.startsWith("$2a$") && !admin.password.startsWith("$2b$")) {
+    if (!isBcryptHash(admin.password)) {
       const hashed = await hashPassword(cleanPass);
       supabaseAdmin
         .from("admins")

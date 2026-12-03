@@ -18,13 +18,6 @@ export default function JsonLd() {
         screenshot: SITE_ENTITY.screenshot,
         softwareVersion: "2.4.0",
         inLanguage: "en-IN",
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          ratingCount: "128",
-          bestRating: "5",
-          worstRating: "1",
-        },
         offers: [
           {
             "@type": "Offer",
@@ -127,9 +120,9 @@ export default function JsonLd() {
           "EduSmart Pro develops modern School and Coaching Management ERP software tailored for Indian coaching institutes, tuition classes, and schools, operated from Lucknow, Uttar Pradesh.",
         address: {
           "@type": "PostalAddress",
+          streetAddress: SITE_ENTITY.address.streetAddress,
           addressLocality: SITE_ENTITY.address.addressLocality,
           addressRegion: SITE_ENTITY.address.addressRegion,
-          postalCode: SITE_ENTITY.address.postalCode,
           addressCountry: SITE_ENTITY.address.addressCountry,
         },
         founder: {
@@ -183,9 +176,9 @@ export default function JsonLd() {
         telephone: SITE_ENTITY.telephone,
         address: {
           "@type": "PostalAddress",
+          streetAddress: SITE_ENTITY.address.streetAddress,
           addressLocality: SITE_ENTITY.address.addressLocality,
           addressRegion: SITE_ENTITY.address.addressRegion,
-          postalCode: SITE_ENTITY.address.postalCode,
           addressCountry: SITE_ENTITY.address.addressCountry,
         },
         sameAs: [
